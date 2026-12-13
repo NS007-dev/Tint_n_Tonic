@@ -47,6 +47,16 @@ function sanitize(p: Partial<Preferences>): Partial<Preferences> {
   return out
 }
 
+/** Current preferences outside React (used by backups). */
+export function getPreferences(): Preferences {
+  return read()
+}
+
+/** Validates an untrusted preferences object, keeping only known, well-formed values. */
+export function sanitizePreferences(raw: unknown): Partial<Preferences> {
+  return raw && typeof raw === 'object' ? sanitize(raw as Partial<Preferences>) : {}
+}
+
 export function setPreferences(patch: Partial<Preferences>) {
   cache = { ...read(), ...sanitize(patch) }
   try {

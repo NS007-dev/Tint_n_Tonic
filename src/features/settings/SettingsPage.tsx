@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { DatabaseBackup, HardDrive } from 'lucide-react'
+import { HardDrive } from 'lucide-react'
 import { PageHeader } from '../../app/PageHeader'
 import { useStudioData } from '../../data/StudioDataProvider'
 import { NAIL_SHAPES, usePreferences, type NailShape } from '../../lib/preferences'
 import { NailSwatch } from '../../components/NailSwatch'
 import { Button } from '../../components/Button'
 import { useFeedback } from '../../components/Feedback'
+import { BackupSection } from '../backup/BackupSection'
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -190,14 +191,8 @@ export function SettingsPage() {
         <StorageInfo />
       </Section>
 
-      <Section title="Backup & restore" description="Export and import your whole studio.">
-        <div className="flex items-start gap-3 rounded-2xl border border-dashed border-line-strong bg-cream/60 p-4 text-sm text-ink-soft">
-          <DatabaseBackup size={18} className="mt-0.5 shrink-0 text-cherry-soft" />
-          <p>
-            JSON and ZIP backups, with validated, non-destructive import, are being built in the next phase. Until then your data lives only in this
-            browser, so avoid clearing site data.
-          </p>
-        </div>
+      <Section title="Backup & restore" description="Keep a copy of your studio somewhere safe, or move it to another browser.">
+        <BackupSection />
       </Section>
     </div>
   )

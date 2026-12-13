@@ -30,3 +30,6 @@ pnpm-debug.log*
 # Editor settings
 .idea/
 .vscode/
+
+# Local Claude Code instructions
+CLAUDE.md
