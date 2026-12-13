@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------
+   Tint&Tonic design tokens
+   Palette: ballet pink, vanilla cream, cherry burgundy, buttercream,
+   lilac, peach — plus an ink + line scale for legible text/UI.
+---------------------------------------------------------------- */
+@theme {
+  --color-ballet: #ebc4d2;
+  --color-ballet-soft: #f6e1e8;
+  --color-cream: #fff8ee;
+  --color-paper: #fffcf7;
+  --color-cherry: #873d52;
+  --color-cherry-deep: #6a2b3e;
+  --color-cherry-soft: #b9768a;
+  --color-butter: #f5e4a9;
+  --color-butter-soft: #faf0cf;
+  --color-lilac: #d9cbe9;
+  --color-lilac-soft: #ebe3f4;
+  --color-peach: #f3c7b5;
+  --color-peach-soft: #f9e2d8;
+
+  --color-ink: #3b2a30;
+  --color-ink-soft: #6e5860;
+  --color-ink-faint: #9c868d;
+  --color-line: #eaddd5;
+  --color-line-strong: #d9c7bd;
+
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-card: 1.375rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(59 42 48 / 0.05), 0 6px 20px -8px rgb(135 61 82 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(59 42 48 / 0.06), 0 18px 40px -16px rgb(135 61 82 / 0.32);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.7);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.45s var(--ease-soft) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-cream font-sans text-ink;
+    /* faint paper grain so large cream areas don't look flat */
+    background-image:
+      radial-gradient(circle at 12% 8%, rgb(235 196 210 / 0.22), transparent 38%),
+      radial-gradient(circle at 92% 18%, rgb(217 203 233 / 0.22), transparent 32%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    font-variation-settings: 'opsz' 72;
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: var(--color-ballet);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cherry);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input[type='range'] {
+    accent-color: var(--color-cherry);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-soft)];
+  }
+  .eyebrow {
+    @apply text-[0.68rem] font-semibold tracking-[0.18em] text-ink-faint uppercase;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line-strong bg-white/80 px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-ink-faint transition-colors focus:border-cherry focus:bg-white focus:outline-none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/70 px-3 py-1.5 text-sm text-ink-soft transition-colors hover:border-cherry-soft hover:text-ink;
+  }
+  .chip[aria-pressed='true'],
+  .chip[data-active='true'] {
+    @apply border-cherry bg-cherry text-cream;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #f3e8e2 0%, #fbf3ee 50%, #f3e8e2 100%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-xl;
+  }
+  /* hand-drawn underline used for headline accents */
+  .scribble {
+    background-image: linear-gradient(transparent 62%, rgb(245 228 169 / 0.9) 62%, rgb(245 228 169 / 0.9) 88%, transparent 88%);
+    padding: 0 0.08em;
+  }
+}
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
