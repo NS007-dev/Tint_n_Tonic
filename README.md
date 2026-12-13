@@ -10,8 +10,8 @@ A personal nail polish studio that runs entirely in your browser: catalogue your
 | --- | --- | --- |
 | 1 | Project setup, design tokens, navigation, dashboard, My Stash | ✅ Done |
 | 2 | Backup & restore (JSON / ZIP), validated non-destructive import | ✅ Done |
-| 3 | Layering Lab + canvas rendering | Next |
-| 4 | Try-On Studio (camera, MediaPipe hand tracking, nail regions) | Planned |
+| 3 | Layering Lab: canvas layering, saved combinations, comparison | ✅ Done |
+| 4 | Try-On Studio (camera, MediaPipe hand tracking, nail regions) | Next |
 | 5 | Mani Diary + Colour Playground | Planned |
 | 6 | Design polish, responsiveness, bug fixing | Planned |
 
@@ -61,9 +61,13 @@ src/
     stash/             List, filters, detail page, add/edit form, global editor provider
     settings/          Preferences, sample data, storage info
     backup/            Backup & Restore section + import preview dialog
+    lab/               Layering Lab: workspace, layer cards, polish picker, save dialog,
+                       saved gallery, compare page, pure reducer (labModel.ts)
     placeholder/       Honest "coming in phase N" page
   hooks/               useStoredImageUrl (IndexedDB blob → object URL)
-  lib/                 color.ts (hex/HSL/Lab, CIEDE2000, colour families), image.ts,
+  lib/                 layering/ (compose.ts: coverage + compositing maths; render.ts: Canvas renderer),
+                       nailShapes.ts (shared nail outlines), random.ts (seeded PRNG),
+                       color.ts (hex/HSL/Lab, CIEDE2000, colour families), image.ts,
                        preferences.ts (localStorage), format.ts, id.ts
   test/                Test setup + render helpers
 ```
@@ -83,6 +87,39 @@ src/
 
 `lib/color.ts` implements sRGB → CIELAB (D65) and **CIEDE2000**, verified against the Sharma et al. reference data in the tests. It drives "close relatives", the palette-of-the-day matching and, later, the dupe finder. The UI always calls matches *approximate*.
 
+## Layering Lab
+
+Open **Layering Lab** (`/lab`). Pick a base polish from your stash, then add layers on top (up to 8). Each layer has:
+
+- **Opacity** (0–100%), **coats** (1–5) and **finish** (defaults to the bottle's finish and can be changed to try, say, a creme as a "sheer").
+- **Visibility** toggle, **apply earlier / later** to reorder, **swap polish**, **remove**.
+
+Choose a **top coat** (none, glossy or matte). The preview updates live, with an *approximate result* colour and the closest single bottle in your stash.
+
+Save a stack with a name, an optional description and a favourite flag. It's stored with every layer setting, the top coat, and a PNG snapshot. Saved combinations can be opened (`/lab/:id`), edited ("Save changes" or "Save as new"), duplicated and deleted. Favourites are pinned on the dashboard, and each polish's page lists the combinations that use it. Leaving the Lab with unsaved changes asks for confirmation first.
+
+**Compare** (`/lab/compare?ids=a,b,c`): tick 2–3 combinations in the saved gallery. Columns sit side by side on wide screens and stack on phones. Each column can be switched to another combination, and the approximate colour difference between them is shown.
+
+**Your polishes only:** the picker lists your own polishes first. Sample shades appear in a separate, labelled group, and only if samples are shown in Settings. With no polishes, the Lab links to My Stash.
+
+### How the preview is calculated (an approximation)
+
+- **Per-coat coverage** comes from the bottle's opacity level (sheer 0.30, semi-sheer 0.45, buildable 0.62, opaque 0.86), capped by finish: sheer 0.30, jelly 0.60, glitter 0.06 (a glitter topper's base is almost clear).
+- **Coverage after *n* coats** is `1 − (1 − p)ⁿ`. Layer alpha is that coverage multiplied by the opacity slider.
+- Layers are painted bottom to top on a Canvas with alpha compositing, so sheers and jellies let what's underneath show through, and glitter under a jelly gets tinted (a jelly sandwich). Jellies also use a partial *multiply* pass, so they deepen colour as real jellies do.
+- **Finish effects:** shimmer particles; glitter flakes (more with more coats or opacity); pearl sheen; metallic and chrome banding; holographic rainbow; magnetic band; thermal gradient.
+- **Lighting:** curvature shading, then the top coat. Glossy gives a strong highlight and reflection, no top coat gives a softer natural shine, and matte gives a flat haze with no highlight.
+
+**This is a visual approximation, not a prediction.** Real results depend on the formula, application, lighting and your screen, and the app says so in the Lab and on the Compare page.
+
+### Data and backups
+
+A combination is `{ id, name, notes, favourite, layers[{ polishId, opacity 0–1, coats 1–5, finish, visible }], topCoat?, previewImageId?, createdAt, updatedAt }`, and `layers[0]` is the base.
+
+`topCoat` was added in Phase 3 as an **optional** field. Records and backups without it read as `'none'`. No database migration was needed, and the backup format stays at **version 1**; the importer now accepts and validates `topCoat`. Combinations and their preview PNGs are included in JSON and ZIP backups, with the same duplicate rules as polishes.
+
+If a polish used by a combination is deleted, the combination keeps the reference. The Lab shows that layer as **missing** (replace it or remove it before saving), and saved cards show the snapshot from when the combination was saved.
+
 ## Backup & restore
 
 Open **Settings → Backup & restore**.
@@ -95,7 +132,7 @@ Open **Settings → Backup & restore**.
 | **JSON with photos** | `tint-and-tonic-backup-YYYY-MM-DD.json` | Everything, with photos embedded as base64 (bigger file) |
 | **JSON without photos** | same | Records and photo *references* only; photos can't be restored from it |
 
-A backup includes your own polishes, combinations, manicures, the photos they use, and your display preferences. **Sample shades are never included.** If a combination or manicure uses a sample, its id is listed under `referencedSampleIds`, and the import says so.
+A backup includes your own polishes, combinations (with their top coat and preview snapshot), manicures, the photos they use, and your display preferences. **Sample shades are never included.** If a combination or manicure uses a sample, its id is listed under `referencedSampleIds`, and the import says so.
 
 ZIP layout:
 
@@ -158,6 +195,14 @@ Records point to photos by id (`Polish.imageId`, `Combination.previewImageId`, `
 - Photos are checked by file signature and size, not fully decoded, so an image with a valid header but corrupt pixel data would still be imported.
 - The "last backup" status means the file was generated and handed to the browser; the app can't tell whether you kept the downloaded file.
 - Deleted records can't be detected, so "changed since last backup" counts additions and edits only.
+
+### Layering Lab limitations
+
+- The preview is an illustrative model, not colour science: there is no physical pigment mixing, and no modelling of a polish's tint on a coloured base beyond alpha and multiply blending.
+- Glitter and shimmer use generic particle shapes (squares and dots), not the actual glitter in a bottle.
+- The PNG snapshot is rendered at save time; later edits to a polish's colour change the live preview but not the stored snapshot until you save again.
+- Reordering uses up and down buttons; there's no drag-and-drop.
+- An unsaved experiment is lost if the tab is closed (the browser asks first) or the page is reloaded.
 
 ## Deployment (static)
 

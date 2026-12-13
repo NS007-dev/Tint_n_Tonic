@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { createBrowserRouter, Link, Outlet } from 'react-router'
 import { AppShell } from './AppShell'
 import { navItem } from './navigation'
@@ -5,9 +6,13 @@ import { PolishEditorProvider } from '../features/stash/PolishEditorProvider'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { StashPage } from '../features/stash/StashPage'
 import { PolishDetailPage } from '../features/stash/PolishDetailPage'
-import { SettingsPage } from '../features/settings/SettingsPage'
 import { ComingSoonPage } from '../features/placeholder/ComingSoonPage'
 import { EmptyState } from '../components/EmptyState'
+
+// Code-split the heavier destinations (Canvas lab, backup/ZIP code) so the first load stays small.
+const LabPage = lazy(() => import('../features/lab/LabPage').then((m) => ({ default: m.LabPage })))
+const ComparePage = lazy(() => import('../features/lab/ComparePage').then((m) => ({ default: m.ComparePage })))
+const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 function Root() {
   // The editor needs router context (it navigates after creating a polish).
@@ -45,21 +50,9 @@ export const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'stash', element: <StashPage /> },
           { path: 'stash/:id', element: <PolishDetailPage /> },
-          {
-            path: 'lab',
-            element: (
-              <ComingSoonPage
-                item={navItem('/lab')}
-                intro="Stack polishes on a canvas nail to see how they might layer together."
-                planned={[
-                  'Pick a base and add layers, each with its own opacity, coats, finish and visibility',
-                  'Simulations for sheers, jellies, glitter and shimmer toppers, pearls, and glossy or matte top coats',
-                  'Jelly sandwiches and side-by-side comparison',
-                  'Save combinations with a preview image and notes',
-                ]}
-              />
-            ),
-          },
+          { path: 'lab', element: <LabPage /> },
+          { path: 'lab/compare', element: <ComparePage /> },
+          { path: 'lab/:id', element: <LabPage /> },
           {
             path: 'try-on',
             element: (

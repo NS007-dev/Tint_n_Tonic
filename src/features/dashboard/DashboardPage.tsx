@@ -10,6 +10,7 @@ import { Button } from '../../components/Button'
 import { usePolishEditor } from '../stash/PolishEditorProvider'
 import { navItem } from '../../app/navigation'
 import { FeaturedPalette } from './FeaturedPalette'
+import { CombinationLinkList } from '../lab/CombinationLinkList'
 
 function SectionTitle({ title, to, linkLabel }: { title: string; to?: string; linkLabel?: string }) {
   return (
@@ -171,13 +172,11 @@ export function DashboardPage() {
         <div className="card p-5 sm:p-6">
           <SectionTitle title="Favourite combinations" to={lab.ready ? lab.to : undefined} linkLabel="Layering Lab" />
           {favCombos.length ? (
-            <ul className="divide-y divide-line">
-              {favCombos.map((c) => (
-                <li key={c.id} className="py-2.5">
-                  {c.name}
-                </li>
-              ))}
-            </ul>
+            <CombinationLinkList combinations={favCombos} />
+          ) : combinations.length ? (
+            <EmptyState compact title="No favourites pinned" tones={['#873D52', '#EBC4D2', '#F5E4A9']}>
+              You have {combinations.length} saved combination{combinations.length === 1 ? '' : 's'}. Tap the heart on one in the Lab to pin it here.
+            </EmptyState>
           ) : (
             <EmptyState compact title="No saved combinations yet" tones={['#873D52', '#EBC4D2', '#F5E4A9']}>
               {lab.ready

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { Combination, Manicure, Polish, PolishInput } from './types'
+import type { Combination, CombinationInput, Manicure, Polish, PolishInput } from './types'
+import * as combinationRepo from './combinationRepo'
+import type { PreviewImage } from './combinationRepo'
 import * as polishRepo from './polishRepo'
 import { listCombinations, listManicures } from './journalRepo'
 import { restoreDemoData, seedDemoDataIfNeeded } from './demoData'
@@ -20,6 +22,11 @@ interface StudioData {
   removeDemoPolishes: () => Promise<number>
   restoreDemoPolishes: () => Promise<void>
   reload: () => Promise<void>
+  getCombination: (id: string) => Combination | undefined
+  saveCombination: (id: string | null, input: CombinationInput, preview?: PreviewImage | null) => Promise<Combination>
+  removeCombination: (id: string) => Promise<void>
+  duplicateCombination: (id: string) => Promise<Combination>
+  toggleCombinationFavourite: (id: string) => Promise<void>
 }
 
 const Ctx = createContext<StudioData | null>(null)
@@ -95,6 +102,40 @@ export function StudioDataProvider({ children }: { children: ReactNode }) {
     setPolishes(await polishRepo.listPolishes())
   }, [])
 
+  const getCombination = useCallback((id: string) => combinations.find((c) => c.id === id), [combinations])
+
+  const saveCombination = useCallback(async (id: string | null, input: CombinationInput, preview?: PreviewImage | null) => {
+    if (id) {
+      const updated = await combinationRepo.updateCombination(id, input, preview)
+      setCombinations((prev) => prev.map((c) => (c.id === id ? updated : c)))
+      return updated
+    }
+    const created = await combinationRepo.createCombination(input, preview)
+    setCombinations((prev) => [created, ...prev])
+    return created
+  }, [])
+
+  const removeCombination = useCallback(async (id: string) => {
+    await combinationRepo.deleteCombination(id)
+    setCombinations((prev) => prev.filter((c) => c.id !== id))
+  }, [])
+
+  const duplicateCombination = useCallback(async (id: string) => {
+    const copy = await combinationRepo.duplicateCombination(id)
+    setCombinations((prev) => [copy, ...prev])
+    return copy
+  }, [])
+
+  const toggleCombinationFavourite = useCallback(
+    async (id: string) => {
+      const current = combinations.find((c) => c.id === id)
+      if (!current) return
+      const updated = await combinationRepo.setCombinationFavourite(id, !current.favourite)
+      setCombinations((prev) => prev.map((c) => (c.id === id ? updated : c)))
+    },
+    [combinations],
+  )
+
   const value = useMemo<StudioData>(
     () => ({
       status,
@@ -110,8 +151,32 @@ export function StudioDataProvider({ children }: { children: ReactNode }) {
       removeDemoPolishes,
       restoreDemoPolishes,
       reload,
+      getCombination,
+      saveCombination,
+      removeCombination,
+      duplicateCombination,
+      toggleCombinationFavourite,
     }),
-    [status, error, polishes, combinations, manicures, getPolish, addPolish, editPolish, removePolish, toggleFavourite, removeDemoPolishes, restoreDemoPolishes, reload],
+    [
+      status,
+      error,
+      polishes,
+      combinations,
+      manicures,
+      getPolish,
+      addPolish,
+      editPolish,
+      removePolish,
+      toggleFavourite,
+      removeDemoPolishes,
+      restoreDemoPolishes,
+      reload,
+      getCombination,
+      saveCombination,
+      removeCombination,
+      duplicateCombination,
+      toggleCombinationFavourite,
+    ],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

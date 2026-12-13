@@ -13,7 +13,7 @@ export const BACKUP_APP_ID = 'tint-and-tonic'
 export const BACKUP_FORMAT_ID = 'tint-and-tonic-backup'
 export const BACKUP_FORMAT_VERSION = 1
 export const SUPPORTED_FORMAT_VERSIONS = [1] as const
-export const APP_VERSION = '0.2.0'
+export const APP_VERSION = '0.3.0'
 
 export const ZIP_MANIFEST_NAME = 'manifest.json'
 export const ZIP_IMAGES_DIR = 'images/'

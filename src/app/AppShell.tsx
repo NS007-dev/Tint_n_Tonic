@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Plus, Search, X } from 'lucide-react'
 import { useStudioData } from '../data/StudioDataProvider'
@@ -138,7 +138,16 @@ export function AppShell() {
             </div>
           ) : (
             <div key={location.pathname} className="animate-fade-up">
-              <Outlet />
+              <Suspense
+                fallback={
+                  <div className="space-y-4" aria-busy="true" aria-label="Loading">
+                    <div className="skeleton h-14 w-64" />
+                    <div className="skeleton h-80" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
             </div>
           )}
         </main>

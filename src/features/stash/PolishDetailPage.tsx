@@ -11,6 +11,7 @@ import { useFeedback } from '../../components/Feedback'
 import { useStoredImageUrl } from '../../hooks/useStoredImageUrl'
 import { formatDate } from '../../lib/format'
 import { DemoBadge } from './DemoBadge'
+import { CombinationLinkList } from '../lab/CombinationLinkList'
 import { usePolishEditor } from './PolishEditorProvider'
 
 export function PolishDetailPage() {
@@ -196,16 +197,21 @@ export function PolishDetailPage() {
           <h2 className="text-2xl">Saved combinations</h2>
           <p className="mt-1 text-sm text-ink-soft">Layering Lab recipes that use this shade.</p>
           {relatedCombos.length ? (
-            <ul className="mt-4 divide-y divide-line">
-              {relatedCombos.map((c) => (
-                <li key={c.id} className="py-2.5">
-                  {c.name}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4">
+              <CombinationLinkList combinations={relatedCombos} />
+            </div>
           ) : (
-            <EmptyState compact title="No combinations yet" tones={[polish.hex, '#FFF8EE', polish.hex]}>
-              Once Layering Lab is open, combinations you save with this polish will show up here.
+            <EmptyState
+              compact
+              title="No combinations yet"
+              tones={[polish.hex, '#FFF8EE', polish.hex]}
+              action={
+                <Link to="/lab" className="text-sm text-cherry underline underline-offset-4">
+                  Experiment in the Layering Lab
+                </Link>
+              }
+            >
+              Combinations you save with this polish will show up here.
             </EmptyState>
           )}
         </div>

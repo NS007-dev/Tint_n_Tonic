@@ -1,4 +1,4 @@
-import { FINISHES, OPACITY_LEVELS, type Combination, type Finish, type Manicure, type OpacityLevel, type Polish } from '../types'
+import { FINISHES, MAX_LAYER_COATS, OPACITY_LEVELS, TOP_COATS, type Combination, type Finish, type Manicure, type OpacityLevel, type Polish } from '../types'
 import { normalizeHex } from '../../lib/color'
 import { BACKUP_APP_ID, BACKUP_FORMAT_ID, SUPPORTED_FORMAT_VERSIONS, type BackupImageEntry } from './format'
 
@@ -145,7 +145,18 @@ export function validateCombination(raw: unknown): RecordResult<Combination> {
     ) {
       return { ok: false, reason: 'one of its layers is damaged' }
     }
-    layers.push({ polishId: l.polishId, opacity: l.opacity, coats: l.coats, finish: l.finish as Finish, visible: l.visible })
+    layers.push({
+      polishId: l.polishId,
+      opacity: Math.max(0, Math.min(1, l.opacity)),
+      coats: Math.max(1, Math.min(MAX_LAYER_COATS, Math.round(l.coats))),
+      finish: l.finish as Finish,
+      visible: l.visible,
+    })
+  }
+  if (!layers.length) return { ok: false, reason: 'it has no layers' }
+  // topCoat was added in Phase 3 as an optional field; older v1 backups simply don't have it
+  if (raw.topCoat !== undefined && raw.topCoat !== null && !(TOP_COATS as readonly unknown[]).includes(raw.topCoat)) {
+    return { ok: false, reason: `unknown top coat "${String(raw.topCoat)}"` }
   }
   const notesText = text(raw.notes)
   if (notesText === null) return { ok: false, reason: 'invalid notes' }
@@ -159,6 +170,7 @@ export function validateCombination(raw: unknown): RecordResult<Combination> {
       name: raw.name.trim(),
       favourite: raw.favourite === true,
       layers,
+      ...(raw.topCoat ? { topCoat: raw.topCoat as Combination['topCoat'] } : {}),
       previewImageId: isStr(raw.previewImageId) ? raw.previewImageId : undefined,
       notes: notesText,
       ...timestamps(raw, notes),

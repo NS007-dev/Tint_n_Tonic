@@ -71,23 +71,40 @@ export type PolishInput = Omit<Polish, 'id' | 'createdAt' | 'updatedAt' | 'isDem
   isDemo?: boolean
 }
 
-/** Saved Layering Lab combination (built in Phase 3; the store exists now so the dashboard can read it). */
+export const TOP_COATS = ['none', 'glossy', 'matte'] as const
+export type TopCoat = (typeof TOP_COATS)[number]
+export const TOP_COAT_LABELS: Record<TopCoat, string> = { none: 'No top coat', glossy: 'Glossy', matte: 'Matte' }
+
+export const MAX_LAYER_COATS = 5
+
+export interface CombinationLayer {
+  /** May point at a polish that has since been deleted; the Lab shows it as missing. */
+  polishId: string
+  /** 0..1 — multiplies the layer's built-up coverage */
+  opacity: number
+  /** 1..MAX_LAYER_COATS */
+  coats: number
+  /** Finish used for this layer (defaults to the polish's own finish) */
+  finish: Finish
+  visible: boolean
+}
+
+/** Saved Layering Lab combination. layers[0] is the base; later layers sit on top. */
 export interface Combination {
   id: string
   name: string
   favourite: boolean
-  layers: {
-    polishId: string
-    opacity: number
-    coats: number
-    finish: Finish
-    visible: boolean
-  }[]
+  layers: CombinationLayer[]
+  /** Optional since Phase 3; records without it (pre-Phase-3 backups) mean 'none'. */
+  topCoat?: TopCoat
+  /** PNG snapshot rendered when saved (stored in `images`) */
   previewImageId?: string
   notes: string
   createdAt: number
   updatedAt: number
 }
+
+export type CombinationInput = Pick<Combination, 'name' | 'notes' | 'favourite' | 'layers' | 'topCoat'>
 
 /** Mani Diary entry (built in Phase 5). */
 export interface Manicure {
