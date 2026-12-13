@@ -75,7 +75,8 @@ describe('Backup & Restore in Settings', () => {
     await user.click(screen.getByRole('button', { name: /export json/i }))
     await waitFor(() => expect(downloads).toHaveLength(2))
     expect(JSON.parse(await downloads[1].text()).imageMode).toBe('references')
-    expect(screen.getByTestId('backup-status')).toHaveTextContent(/json \(no photos\)/i)
+    // the status updates after an async IndexedDB write, so wait for it
+    await waitFor(() => expect(screen.getByTestId('backup-status')).toHaveTextContent(/json \(no photos\)/i))
   })
 
   it('previews, resolves duplicates and imports a ZIP, restoring photos', async () => {

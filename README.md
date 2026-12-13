@@ -6,14 +6,14 @@ A personal nail polish studio that runs entirely in your browser: catalogue your
 
 ## Status
 
-| Phase | Scope | State |
-| --- | --- | --- |
-| 1 | Project setup, design tokens, navigation, dashboard, My Stash | ✅ Done |
-| 2 | Backup & restore (JSON / ZIP), validated non-destructive import | ✅ Done |
-| 3 | Layering Lab: canvas layering, saved combinations, comparison | ✅ Done |
-| 4 | Try-On Studio (camera, MediaPipe hand tracking, nail regions) | Next |
-| 5 | Mani Diary + Colour Playground | Planned |
-| 6 | Design polish, responsiveness, bug fixing | Planned |
+| Phase | Scope                                                                                                               | State                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1     | Project setup, design tokens, navigation, dashboard, My Stash                                                       | ✅ Done                         |
+| 2     | Backup & restore (JSON / ZIP), validated non-destructive import                                                     | ✅ Done                         |
+| 3     | Layering Lab: canvas layering, saved combinations, comparison                                                       | ✅ Done                         |
+| 4     | Try-On Studio: live camera + photo, MediaPipe hand tracking, estimated nail regions, calibration, manual adjustment | ✅ Done (4A research, 4B build) |
+| 5     | Mani Diary + Colour Playground                                                                                      | Next                           |
+| 6     | Design polish, responsiveness, bug fixing                                                                           | Planned                        |
 
 Destinations that aren't built yet show an honest "arrives in phase N" page with no pretend controls.
 
@@ -25,16 +25,18 @@ Requires Node 20+ (developed on Node 22).
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173 (first run downloads the 7.8 MB hand model, checksum-verified)
 ```
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Vite dev server |
-| `npm run build` | Type-check (`tsc -b`) then production build to `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | TypeScript only |
-| `npm test` | Vitest unit + integration tests (jsdom + fake-indexeddb) |
+`npm run dev` and `npm run build` first run `scripts/fetch-tryon-assets.mjs`. It copies the MediaPipe WebAssembly runtime out of `node_modules` and downloads the pinned hand-landmark model into `public/mediapipe/` (git-ignored), verifying a SHA-256 checksum for every file. After that first download it works offline. You can also run it on its own with `npm run assets:tryon`.
+
+| Script              | What it does                                             |
+| ------------------- | -------------------------------------------------------- |
+| `npm run dev`       | Vite dev server                                          |
+| `npm run build`     | Type-check (`tsc -b`) then production build to `dist/`   |
+| `npm run preview`   | Serve the production build locally                       |
+| `npm run typecheck` | TypeScript only                                          |
+| `npm test`          | Vitest unit + integration tests (jsdom + fake-indexeddb) |
 
 ## Stack
 
@@ -42,6 +44,7 @@ npm run dev        # http://localhost:5173
 - **Tailwind CSS v4**: design tokens live in `src/styles/index.css` (`@theme`)
 - **React Router 7**: data router (`createBrowserRouter`)
 - **idb**: small promise wrapper around IndexedDB
+- **@mediapipe/tasks-vision 1.4.0** (Apache-2.0, pinned exactly): Hand Landmarker for Try-On, self-hosted and loaded only on demand
 - **fflate** (MIT): ZIP creation and reading for backups
 - **lucide-react** icons; **Fraunces** (editorial serif) + **DM Sans** self-hosted through Fontsource, so they work offline
 - **Vitest + Testing Library + fake-indexeddb** for tests
@@ -61,11 +64,15 @@ src/
     stash/             List, filters, detail page, add/edit form, global editor provider
     settings/          Preferences, sample data, storage info
     backup/            Backup & Restore section + import preview dialog
+    tryon/             Try-On Studio: page, live camera stage, look picker, per-finger fit panel,
+                       manual nail editor (freeze-frame or photo), hand-tracker hook
     lab/               Layering Lab: workspace, layer cards, polish picker, save dialog,
                        saved gallery, compare page, pure reducer (labModel.ts)
     placeholder/       Honest "coming in phase N" page
   hooks/               useStoredImageUrl (IndexedDB blob → object URL)
-  lib/                 layering/ (compose.ts: coverage + compositing maths; render.ts: Canvas renderer),
+  lib/                 tryon/ (landmarks, nailGeometry, nailOutline, calibration, smoothing, relight, overlayRender,
+                       handTracker, networkGuard, useCamera)
+                       layering/ (compose.ts: coverage + compositing maths; render.ts: Canvas renderer),
                        nailShapes.ts (shared nail outlines), random.ts (seeded PRNG),
                        color.ts (hex/HSL/Lab, CIEDE2000, colour families), image.ts,
                        preferences.ts (localStorage), format.ts, id.ts
@@ -74,10 +81,10 @@ src/
 
 ### Data
 
-| Where | What |
-| --- | --- |
-| IndexedDB `tint-and-tonic` | `polishes`, `images` (photo Blobs), `combinations`, `manicures`, `meta` (sample-seed flag, last backup/import) |
-| localStorage `tt.preferences.v1` | Nail shape, show samples, stash sort, reduce motion |
+| Where                            | What                                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IndexedDB `tint-and-tonic`       | `polishes`, `images` (photo Blobs), `combinations`, `manicures`, `meta` (sample-seed flag, last backup/import)                                    |
+| localStorage `tt.preferences.v1` | Nail shape, show samples, stash sort, reduce motion, Try-On settings (per-finger calibration, outline shape, processing, outlines, palm override) |
 
 - Photos are downscaled (max 1400 px) and re-encoded as JPEG before storage.
 - Replacing or deleting a polish also deletes its photo.
@@ -120,17 +127,64 @@ A combination is `{ id, name, notes, favourite, layers[{ polishId, opacity 0–1
 
 If a polish used by a combination is deleted, the combination keeps the reference. The Lab shows that layer as **missing** (replace it or remove it before saving), and saved cards show the snapshot from when the combination was saved.
 
+## Try-On Studio
+
+Open **Try-On Studio** (`/try-on`). Full research, licences and rationale are in [`docs/try-on-research.md`](docs/try-on-research.md).
+
+**What it does**
+- **Live camera:** the camera starts only when you press **Start camera**. MediaPipe Hand Landmarker tracks up to two hands, an **estimated** nail region is placed on each finger, and the chosen polish or saved Lab combination is painted into those regions, following your hand.
+- **Look:** pick a polish (your own first, then samples if shown) or a saved Lab combination. You can also change the finish, top coat (none, glossy or matte) and colour intensity.
+- **Fit (per-finger calibration):** width, length, shift towards the tip, sideways shift and rotation for each finger. You can also choose the outline shape, processing (automatic, GPU or CPU), whether outlines are shown, and an override for when the orientation check is wrong. Saved locally and included in backups.
+- **Freeze & adjust:** captures the current frame, stops the camera and opens the **manual nail editor**:
+  - drag a nail to move it
+  - drag the dark handle to rotate and lengthen it, and the light handle to widen it
+  - or use the width, length and rotation sliders and the move buttons
+  - turn individual nails off or on, or reset one to its estimate
+  - **"Use these fits for the live camera"** turns your adjustments into per-finger calibration
+- **Photo fallback:** "Use a photo" works with no camera at all. Nails are estimated from the photo when possible; otherwise outlines are placed for you to position by hand, and the same editor is used.
+- **Before/after**, camera on/off, front/rear switch (when more than one camera exists), and a status line: what's being detected, GPU or CPU, and frames per second.
+- **Screenshot:** downloads a PNG, **only when you press the button**, and never includes the editing outlines. Saving to the Mani Diary comes in Phase 5.
+
+**Estimated, not detected.** Hand tracking finds finger joints, not nail edges. Each nail is placed from the last finger segment and the hand's scale, using proportions measured on MediaPipe's own test photos: the finger is about 0.27 × the knuckle span wide, a nail plate about 80% of that, and the free edge sits *past* MediaPipe's fingertip landmark, which lies inside the fingertip. Regions stay slightly conservative (a 94% inset). Nails are only drawn when the back of the hand faces the camera; the orientation check was verified against real MediaPipe output. The page says this plainly.
+
+**Nail shape.** Each nail is a natural silhouette (`nailOutline.ts`), not a rounded rectangle: an arched cuticle, sidewalls that widen gently from the cuticle, and a free edge in the chosen shape (oval, almond, squoval, square, coffin or stiletto). Proportions differ per finger (the thumb is broader with a flatter cuticle, the little finger narrower). Fingers tilted towards the camera get shorter nails (perspective). The same outline is used for painting, the dashed guides and the editor's drag area.
+
+**Rendering reuses the Layering Lab engine.** `resolveLayers` and the coverage model decide colour and build-up, and `paintLayerStack` paints the layers and finish effects over the real nail pixels (so sheers still show the nail through). `shadeNail` (in `relight.ts`) then lights it:
+- **the camera's broad lighting, smoothed:** which side is lit and the shadow towards the knuckle are kept, but the nail's own texture (lunula, white tip, ridges, noise) isn't copied, which is what made the earlier overlay blotchy
+- **curvature:** the plate falls into shade towards the sidewalls and slightly at the cuticle
+- **finish:** glossy gets a sharp highlight strip on the lit side and lets real camera glints through; no top coat gets a softer one; matte gets no highlight, less contrast and a light haze
+- **edges:** feathered inwards only, so the overlay never extends past the outline (in browser tests, every changed pixel was inside it or on its anti-aliased edge, within 1.5 px)
+
+**Privacy**
+- Camera frames and photos are processed in the browser and never uploaded.
+- The camera stops when you turn it off, freeze a frame, hide the page or leave Try-On.
+- The MediaPipe runtime and model are **self-hosted**, so there are no CDN requests.
+- `@mediapipe/tasks-vision` contains a usage-metrics logger (it sends task type, counts and latencies to `odml.pa.googleapis.com`). Tint&Tonic **blocks** it with a fetch guard, and production builds add a **Content-Security-Policy** with `connect-src 'self'`.
+
+**Performance:** the first start downloads about 23 MB (14.8 MB WebAssembly runtime plus 7.8 MB model) from this site, and the browser caches it after that. The Try-On page and MediaPipe's JavaScript are separate lazy chunks, so the main bundle doesn't change. The GPU is tried first, with automatic fallback to the CPU if GPU creation or detection fails.
+
+### Try-On limitations
+- Nail regions are estimates: expect imperfect cuticle and side edges. Default proportions come from one set of test photos (two hands, one skin tone, short natural nails); MediaPipe's joint points sometimes sit off-centre on a finger, which shifts the nail sideways (use **across** in Fit). Expect more error especially with long nails or extensions, nail art, steep angles, fingers hiding each other, motion blur and low light. The thumb, seen from the side, is the least reliable.
+- Model-card limitations apply: "meant for experimental usage"; not tested "in-the-wild" in low light or with motion blur; error varies somewhat across skin tones.
+- A palm facing the camera shows no polish, by design. If the orientation check gets it wrong, an override is available in Fit.
+- Long sessions use battery and may slow down as the phone warms.
+- Glitter and shimmer particles are drawn at the nail's own scale, so on small, distant nails they can be too small to see. Bring your hand closer.
+- The lighting is approximate: highlight placement is inferred from which half of the nail is brighter, and the curvature is a generic model, not your nail's real shape.
+- Calibration saved before this change still applies, but it was tuned against the old, smaller estimate; if nails now look too big or too far out, use **Reset all fingers** in Fit.
+- Freeze & adjust edits one hand (the one with the most nails in view); the other hand isn't painted in that still.
+- Fully verified only in desktop Chrome with a simulated camera. **iPhone Safari and Android Chrome have not yet been tested on a real device.** See the checklist at the end of [`docs/try-on-research.md`](docs/try-on-research.md).
+
 ## Backup & restore
 
 Open **Settings → Backup & restore**.
 
 ### Export
 
-| Option | File | Contains |
-| --- | --- | --- |
-| **ZIP** (recommended) | `tint-and-tonic-backup-YYYY-MM-DD.zip` | Everything, with each photo stored as its own file |
-| **JSON with photos** | `tint-and-tonic-backup-YYYY-MM-DD.json` | Everything, with photos embedded as base64 (bigger file) |
-| **JSON without photos** | same | Records and photo *references* only; photos can't be restored from it |
+| Option                  | File                                    | Contains                                                              |
+| ----------------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| **ZIP** (recommended)   | `tint-and-tonic-backup-YYYY-MM-DD.zip`  | Everything, with each photo stored as its own file                    |
+| **JSON with photos**    | `tint-and-tonic-backup-YYYY-MM-DD.json` | Everything, with photos embedded as base64 (bigger file)              |
+| **JSON without photos** | same                                    | Records and photo *references* only; photos can't be restored from it |
 
 A backup includes your own polishes, combinations (with their top coat and preview snapshot), manicures, the photos they use, and your display preferences. **Sample shades are never included.** If a combination or manicure uses a sample, its id is listed under `referencedSampleIds`, and the import says so.
 
@@ -206,6 +260,9 @@ Records point to photos by id (`Polish.imageId`, `Combination.previewImageId`, `
 
 ## Deployment (static)
 
+The build output includes `dist/mediapipe/` (runtime, model, LICENSE, NOTICE). The asset script runs as part of `npm run build`, so a host that runs the build needs outbound HTTPS to `storage.googleapis.com` once, to fetch the pinned model. The deployed site itself never contacts it. The production `index.html` carries a strict Content-Security-Policy; if you add a feature that talks to another origin, update `CONTENT_SECURITY_POLICY` in `vite.config.ts`.
+
+
 `npm run build` produces a static `dist/` folder. The app uses browser history routing, so the host must serve `index.html` for unknown paths:
 
 - **Netlify**: add `public/_redirects` with `/*  /index.html  200`
@@ -216,4 +273,4 @@ Records point to photos by id (`Polish.imageId`, `Combination.previewImageId`, `
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Third-party components (MediaPipe runtime and hand model, Apache-2.0; fonts, OFL) are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

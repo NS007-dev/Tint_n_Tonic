@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { defaultCalibration, sanitizeCalibration, type Calibration } from './tryon/calibration'
 
 /** Small UI preferences, kept in localStorage (never personal data). */
 
@@ -8,11 +9,34 @@ export type NailShape = (typeof NAIL_SHAPES)[number]
 export const STASH_SORTS = ['newest', 'oldest', 'name', 'brand', 'colour', 'lightness'] as const
 export type StashSort = (typeof STASH_SORTS)[number]
 
+export const TRYON_DELEGATES = ['auto', 'gpu', 'cpu'] as const
+export type TryOnDelegate = (typeof TRYON_DELEGATES)[number]
+
+/** Try-On settings. Calibration is per finger; included in backups with the other preferences. */
+export interface TryOnPrefs {
+  calibration: Calibration
+  /** Outline shape used for the estimated nail regions */
+  shape: NailShape
+  delegate: TryOnDelegate
+  showOutlines: boolean
+  /** Draw nails even if the palm seems to face the camera */
+  ignoreFacing: boolean
+}
+
+export const DEFAULT_TRYON: TryOnPrefs = {
+  calibration: defaultCalibration(),
+  shape: 'oval',
+  delegate: 'auto',
+  showOutlines: false,
+  ignoreFacing: false,
+}
+
 export interface Preferences {
   nailShape: NailShape
   showDemo: boolean
   stashSort: StashSort
   reduceMotion: boolean
+  tryOn: TryOnPrefs
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -20,6 +44,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   showDemo: true,
   stashSort: 'newest',
   reduceMotion: false,
+  tryOn: DEFAULT_TRYON,
 }
 
 const KEY = 'tt.preferences.v1'
@@ -44,7 +69,18 @@ function sanitize(p: Partial<Preferences>): Partial<Preferences> {
   if (typeof p.showDemo === 'boolean') out.showDemo = p.showDemo
   if (p.stashSort && (STASH_SORTS as readonly string[]).includes(p.stashSort)) out.stashSort = p.stashSort
   if (typeof p.reduceMotion === 'boolean') out.reduceMotion = p.reduceMotion
+  if (p.tryOn && typeof p.tryOn === 'object') out.tryOn = sanitizeTryOn(p.tryOn)
   return out
+}
+
+export function sanitizeTryOn(raw: Partial<TryOnPrefs>): TryOnPrefs {
+  return {
+    calibration: sanitizeCalibration(raw.calibration),
+    shape: raw.shape && (NAIL_SHAPES as readonly string[]).includes(raw.shape) ? raw.shape : DEFAULT_TRYON.shape,
+    delegate: raw.delegate && (TRYON_DELEGATES as readonly string[]).includes(raw.delegate) ? raw.delegate : 'auto',
+    showOutlines: raw.showOutlines === true,
+    ignoreFacing: raw.ignoreFacing === true,
+  }
 }
 
 /** Current preferences outside React (used by backups). */

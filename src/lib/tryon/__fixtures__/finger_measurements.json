@@ -1,0 +1,145 @@
+{
+ "about": "Finger widths (px, perpendicular to DIP\u2192TIP at t=0.8, where the nail plate is widest) and where the fingertip ends (in DIP\u2192TIP units from the DIP), measured on MediaPipe's white-background test photos right_hands.jpg / left_hands.jpg by thresholding the background. Used to check nail regions stay on the finger.",
+ "measurements": [
+  {
+   "fixture": "right_hands",
+   "hand": 0,
+   "finger": "thumb",
+   "fingerWidth": 28,
+   "tipEndT": 1.234
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 0,
+   "finger": "index",
+   "fingerWidth": 31,
+   "tipEndT": 1.266
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 0,
+   "finger": "middle",
+   "fingerWidth": 32,
+   "tipEndT": 1.317
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 0,
+   "finger": "ring",
+   "fingerWidth": 29,
+   "tipEndT": 1.297
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 0,
+   "finger": "pinky",
+   "fingerWidth": 24,
+   "tipEndT": 1.381
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 1,
+   "finger": "thumb",
+   "fingerWidth": 30,
+   "tipEndT": 1.21
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 1,
+   "finger": "index",
+   "fingerWidth": 31,
+   "tipEndT": 1.296
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 1,
+   "finger": "middle",
+   "fingerWidth": 32,
+   "tipEndT": 1.272
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 1,
+   "finger": "ring",
+   "fingerWidth": 29,
+   "tipEndT": 1.388
+  },
+  {
+   "fixture": "right_hands",
+   "hand": 1,
+   "finger": "pinky",
+   "fingerWidth": 25,
+   "tipEndT": 1.356
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 0,
+   "finger": "thumb",
+   "fingerWidth": 30,
+   "tipEndT": 1.284
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 0,
+   "finger": "index",
+   "fingerWidth": 31,
+   "tipEndT": 1.193
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 0,
+   "finger": "middle",
+   "fingerWidth": 32,
+   "tipEndT": 1.449
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 0,
+   "finger": "ring",
+   "fingerWidth": 29,
+   "tipEndT": 1.303
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 0,
+   "finger": "pinky",
+   "fingerWidth": 24,
+   "tipEndT": 1.193
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 1,
+   "finger": "thumb",
+   "fingerWidth": 30,
+   "tipEndT": 1.231
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 1,
+   "finger": "index",
+   "fingerWidth": 30,
+   "tipEndT": 1.193
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 1,
+   "finger": "middle",
+   "fingerWidth": 32,
+   "tipEndT": 1.463
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 1,
+   "finger": "ring",
+   "fingerWidth": 30,
+   "tipEndT": 1.592
+  },
+  {
+   "fixture": "left_hands",
+   "hand": 1,
+   "finger": "pinky",
+   "fingerWidth": 26,
+   "tipEndT": 1.469
+  }
+ ]
+}

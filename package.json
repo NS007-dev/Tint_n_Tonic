@@ -1,19 +1,23 @@
 {
   "name": "tint-n-tonic",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
+ "scripts": {
+  "predev": "node scripts/fetch-tryon-assets.mjs",
+  "dev": "vite",
+  "prebuild": "node scripts/fetch-tryon-assets.mjs",
+  "build": "tsc -b && vite build",
+  "typecheck": "tsc -b",
+  "preview": "vite preview",
+  "assets:tryon": "node scripts/fetch-tryon-assets.mjs",
+  "test": "vitest run",
+  "test:watch": "vitest"
+},
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",
+    "@mediapipe/tasks-vision": "1.4.0",
     "fflate": "^0.8.4",
     "idb": "^8.0.4",
     "lucide-react": "^1.91.0",

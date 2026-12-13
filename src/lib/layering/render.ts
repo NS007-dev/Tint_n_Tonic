@@ -163,6 +163,16 @@ function drawTopCoat(ctx: CanvasRenderingContext2D, topCoat: TopCoat, log: strin
   log.push(`topcoat:${topCoat}`)
 }
 
+/**
+ * Paints the colour layers (with their finish effects) into the 60×90 nail space of the
+ * current transform, over whatever is already there. Shared by the Lab preview (over a
+ * drawn nail bed) and Try-On (over the real nail from the camera).
+ */
+export function paintLayerStack(ctx: CanvasRenderingContext2D, layers: ResolvedLayer[], log: string[] = []): string[] {
+  for (const l of layers) if (l.drawn) drawLayer(ctx, l, log)
+  return log
+}
+
 /** Draws the full nail. Returns a log such as ['bed', 'layer:jelly', 'flakes:44', 'curvature', 'topcoat:glossy', 'rim']. */
 export function drawLayeredNail(ctx: CanvasRenderingContext2D, layers: ResolvedLayer[], opts: RenderOptions): string[] {
   const log: string[] = []
@@ -186,7 +196,7 @@ export function drawLayeredNail(ctx: CanvasRenderingContext2D, layers: ResolvedL
   ctx.fillRect(0, 0, NAIL_VIEW_W, 15)
   log.push('bed')
 
-  for (const l of layers) if (l.drawn) drawLayer(ctx, l, log)
+  paintLayerStack(ctx, layers, log)
 
   // curvature: edges fall into shadow, which keeps the nail looking three-dimensional
   const top = layers.filter((l) => l.drawn).at(-1)

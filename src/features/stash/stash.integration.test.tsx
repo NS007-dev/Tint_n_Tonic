@@ -135,8 +135,8 @@ describe('My Stash — end to end in jsdom', () => {
   })
 
   it('unbuilt destinations say so honestly', async () => {
-    renderApp('/try-on')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Try-On Studio' })).toBeInTheDocument()
+    renderApp('/diary') // Try-On shipped in Phase 4; Mani Diary is still to come
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mani Diary' })).toBeInTheDocument()
     expect(screen.getByText(/nothing on this page works yet/i)).toBeInTheDocument()
   })
 })

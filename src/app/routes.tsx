@@ -12,6 +12,7 @@ import { EmptyState } from '../components/EmptyState'
 // Code-split the heavier destinations (Canvas lab, backup/ZIP code) so the first load stays small.
 const LabPage = lazy(() => import('../features/lab/LabPage').then((m) => ({ default: m.LabPage })))
 const ComparePage = lazy(() => import('../features/lab/ComparePage').then((m) => ({ default: m.ComparePage })))
+const TryOnPage = lazy(() => import('../features/tryon/TryOnPage').then((m) => ({ default: m.TryOnPage })))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 function Root() {
@@ -53,21 +54,7 @@ export const routes = [
           { path: 'lab', element: <LabPage /> },
           { path: 'lab/compare', element: <ComparePage /> },
           { path: 'lab/:id', element: <LabPage /> },
-          {
-            path: 'try-on',
-            element: (
-              <ComingSoonPage
-                item={navItem('/try-on')}
-                intro="Live, on-device virtual try-on using your camera."
-                planned={[
-                  'Hand tracking with MediaPipe Hand Landmarker, running locally in your browser',
-                  'Estimated nail regions with manual correction where detection isn’t precise',
-                  'Overlays that keep camera highlights and shadows, with opacity and finish controls',
-                  'Before/after toggle and screenshots saved straight to your Mani Diary',
-                ]}
-              />
-            ),
-          },
+          { path: 'try-on', element: <TryOnPage /> },
           {
             path: 'diary',
             element: (
