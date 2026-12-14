@@ -173,6 +173,16 @@ export function AppShell() {
               </Suspense>
             </div>
           )}
+
+          {/* creator footer: shared by every page */}
+          <footer className="mt-20 border-t border-line pt-8 pb-2 text-center">
+            <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-cherry-soft/70" aria-hidden />
+            <p className="display text-[1rem] tracking-[-0.01em] text-ink">
+              An independent project by <span className="text-cherry">Noorin Sakhi</span>.
+            </p>
+            <p className="mt-2 text-xs text-ink-faint">A little space for all things nails.</p>
+            <p className="mt-3 text-[0.7rem] font-semibold tracking-wide text-ink-faint">© 2026 Noorin Sakhi · Tint&amp;Tonic</p>
+          </footer>
         </main>
       </div>
 
