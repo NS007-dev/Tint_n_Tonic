@@ -18,7 +18,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: '/lab', label: 'Layering Lab', short: 'Lab', icon: FlaskConical, blurb: 'Stack, sandwich & compare', ready: true, phase: 3 },
   { to: '/try-on', label: 'Try-On Studio', short: 'Try-On', icon: Camera, blurb: 'Live colour on your nails', ready: true, phase: 4 },
   { to: '/diary', label: 'Mani Diary', short: 'Diary', icon: BookHeart, blurb: 'Your manicure journal', ready: true, phase: 5 },
-  { to: '/playground', label: 'Colour Playground', short: 'Play', icon: Sparkles, blurb: 'Randomise, match & dream', ready: false, phase: 5 },
+  { to: '/playground', label: 'Colour Playground', short: 'Play', icon: Sparkles, blurb: 'Randomise, match & dream', ready: true, phase: 5 },
 ]
 
 export const SETTINGS: NavItem = { to: '/settings', label: 'Settings & backup', short: 'Settings', icon: Settings, blurb: 'Preferences & data', ready: true }

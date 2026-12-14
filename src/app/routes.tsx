@@ -1,12 +1,10 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Link, Outlet } from 'react-router'
 import { AppShell } from './AppShell'
-import { navItem } from './navigation'
 import { PolishEditorProvider } from '../features/stash/PolishEditorProvider'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { StashPage } from '../features/stash/StashPage'
 import { PolishDetailPage } from '../features/stash/PolishDetailPage'
-import { ComingSoonPage } from '../features/placeholder/ComingSoonPage'
 import { EmptyState } from '../components/EmptyState'
 
 // Code-split the heavier destinations (Canvas lab, backup/ZIP code) so the first load stays small.
@@ -15,6 +13,7 @@ const ComparePage = lazy(() => import('../features/lab/ComparePage').then((m) =>
 const TryOnPage = lazy(() => import('../features/tryon/TryOnPage').then((m) => ({ default: m.TryOnPage })))
 const DiaryPage = lazy(() => import('../features/diary/DiaryPage').then((m) => ({ default: m.DiaryPage })))
 const ManicureDetailPage = lazy(() => import('../features/diary/ManicureDetailPage').then((m) => ({ default: m.ManicureDetailPage })))
+const PlaygroundPage = lazy(() => import('../features/playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 function Root() {
@@ -59,16 +58,7 @@ export const routes = [
           { path: 'try-on', element: <TryOnPage /> },
           { path: 'diary', element: <DiaryPage /> },
           { path: 'diary/:id', element: <ManicureDetailPage /> },
-          {
-            path: 'playground',
-            element: (
-              <ComingSoonPage
-                item={navItem('/playground')}
-                intro="Playful ways to rediscover the bottles you already own."
-                planned={['Manicure randomizer and skittle generator', 'Seasonal palettes and a mood generator', 'Dupe finder that uses colour distance, with clearly approximate matches']}
-              />
-            ),
-          },
+          { path: 'playground', element: <PlaygroundPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: '*', element: <NotFound /> },
         ],

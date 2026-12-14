@@ -2,7 +2,7 @@
 
 *Your nails, your colours, your little studio.*
 
-A personal nail polish studio that runs entirely in your browser: catalogue your stash, experiment with layering, try colours on with your camera, and keep a manicure diary. No accounts, no backend, no API keys. Your data stays on your device.
+A personal nail polish studio that runs entirely in your browser: catalogue your stash, experiment with layering, try colours on with your camera, keep a manicure diary and play with colour (dupes, skittles, palettes). No accounts, no backend, no API keys. Your data stays on your device.
 
 ## Status
 
@@ -12,10 +12,10 @@ A personal nail polish studio that runs entirely in your browser: catalogue your
 | 2     | Backup & restore (JSON / ZIP), validated non-destructive import                                                     | ✅ Done                         |
 | 3     | Layering Lab: canvas layering, saved combinations, comparison                                                       | ✅ Done                         |
 | 4     | Try-On Studio: live camera + photo, MediaPipe hand tracking, estimated nail regions, calibration, manual adjustment | ✅ Done (4A research, 4B build) |
-| 5     | Mani Diary (done) · Colour Playground (not started)                                                                 | 🟡 Diary done                   |
-| 6     | Design polish, responsiveness, bug fixing                                                                           | Planned                        |
+| 5     | Mani Diary + Colour Playground                                                                                      | ✅ Done                         |
+| 6     | Design polish, real-device testing, offline caching, deployment                                                     | Next                           |
 
-Destinations that aren't built yet show an honest "arrives in phase N" page with no pretend controls.
+All five destinations are built. The honest "arrives in phase N" placeholder (`features/placeholder`) is kept for any future destination, so nothing ever shows pretend controls.
 
 IndexedDB persistence was brought forward into Phase 1, so that the My Stash CRUD actually survives a refresh. Phase 2 added backup and restore on top of it.
 
@@ -70,9 +70,13 @@ src/
                        saved gallery, compare page, pure reducer (labModel.ts)
     diary/             Mani Diary: month-grouped gallery, entry detail, log/edit form (photos,
                        polishes, coats, wear time), link list, pure helpers (diaryModel.ts)
-    placeholder/       Honest "coming in phase N" page
+    playground/        Colour Playground: dupe finder, skittles + random pick, palettes & moods,
+                       URL-state hook (results live in the address bar)
+    placeholder/       Honest "coming in phase N" page (unused while every destination is built)
   hooks/               useStoredImageUrl (IndexedDB blob → object URL)
-  lib/                 tryon/ (landmarks, nailGeometry, nailOutline, calibration, smoothing, relight, overlayRender,
+  lib/                 playground/ (pool.ts: samples rule; dupes.ts: ΔE tiers + simulated layering; generators.ts:
+                       seeded random pick, skittle modes, finger locks, URL parsing)
+                       tryon/ (landmarks, nailGeometry, nailOutline, calibration, smoothing, relight, overlayRender,
                        handTracker, networkGuard, useCamera)
                        layering/ (compose.ts: coverage + compositing maths; render.ts: Canvas renderer),
                        nailShapes.ts (shared nail outlines), random.ts (seeded PRNG),
@@ -95,7 +99,7 @@ src/
 
 ### Colour maths
 
-`lib/color.ts` implements sRGB → CIELAB (D65) and **CIEDE2000**, verified against the Sharma et al. reference data in the tests. It drives "close relatives", the palette-of-the-day matching and, later, the dupe finder. The UI always calls matches *approximate*.
+`lib/color.ts` implements sRGB → CIELAB (D65) and **CIEDE2000**, verified against the Sharma et al. reference data in the tests. It drives "close relatives", the palette-of-the-day matching, the Lab's closest bottle and the Colour Playground. The UI always calls matches *approximate*.
 
 ## Layering Lab
 
@@ -198,6 +202,34 @@ The gallery groups entries by month, newest first, as scrapbook cards with the c
 - No search or filtering inside the diary yet, and photos can't be reordered beyond choosing the cover.
 - Try-On screenshots still download as PNG; saving them straight into a diary entry is not built yet.
 - Verified in desktop Chrome and at a 390 px phone viewport, not yet on a physical phone.
+
+## Colour Playground
+
+Open **Colour Playground** (`/playground`). Every tool starts from a colour, a mood or chance, and ends at bottles in your stash. Every result lives in the URL, so it can be bookmarked or shared and reopens exactly.
+
+**Dupe finder.** Choose what to match: **a colour** (hex code or picker), **a photo** (tap the colour you want; the photo is never stored) or **one of your polishes**. Results are grouped:
+- **Close matches**: ΔE under 5 and the same finish (finish is unknown for a typed or sampled colour)
+- **Close colour, different finish**: the colour is close, but the look won't be (for example a shimmer against a creme)
+- **Approximate matches**: ΔE 5–15, in the same direction but visibly different
+- **Layering ideas**, marked **Simulated estimate**: a base plus a jelly, sheer, shimmer or glitter topper from your stash, using the Layering Lab's compositing model. They're shown only when they beat the best single bottle and land within ΔE 10, with a canvas preview from the Lab renderer. These are estimates, never exact matches.
+
+**Skittles & random.**
+- **Skittle mani**: five different shades, one per finger, in five styles: *Pure chance*, *Close hues*, *Contrast* (each shade as different as possible from the others by ΔE), *Gradient* (light to dark within one colour story) and *Monochrome* (one colour family).
+- **Lock** any finger and **Shuffle** the rest: locked fingers never change.
+- **Pick one for me** chooses a single bottle, with optional colour family, finish and favourites filters.
+
+**Palettes & moods.** Eight new seasonal palettes plus the seven featured ones, filterable by season and mood (cosy, romantic, fresh, bold, dreamy, classic), each matched to the closest bottles you own. **Surprise me** picks one. The dashboard's palette list, and so the palette of the day, is unchanged; the seasonal palettes and tags live separately in `data/playgroundPalettes.ts`.
+
+**Samples** follow the "Show samples" setting everywhere in the Playground. When shown, every sample carries the **Sample** label; when hidden, they're never used. Empty states explain when the stash is empty, or when there are too few bottles for a skittle (5).
+
+**How it's built.** All colour maths lives in pure, tested functions under `lib/playground/`: CIEDE2000 from `lib/color.ts`, compositing from `lib/layering/compose.ts`, and seeded randomness from `lib/random.ts`, so the same seed always gives the same result. Nothing is persisted: no new IndexedDB store, and no change to the backup format.
+
+### Colour Playground limitations
+- A bottle's hex code isn't its on-nail colour, one hex can't capture shimmer or glitter, and photo samples depend on the lighting. All matches are approximate.
+- Layering ideas use the Lab's simplified model (no sparkle or lighting) and only try two-layer stacks (base plus one topper, 1–2 coats).
+- Colour harmony is a heuristic on hue, lightness and ΔE. Greys, black and white have no reliable hue, so "Close hues" treats them separately.
+- Palettes can't be saved yet; bookmark the URL instead. Saving would need a new store and a backup-format change, which was deliberately deferred.
+- Layering ideas can't yet be opened in the Layering Lab.
 
 ## Backup & restore
 

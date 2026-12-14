@@ -3,7 +3,10 @@ import 'fake-indexeddb/auto'
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
 import '@testing-library/jest-dom/vitest'
 import { afterEach } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
+
+// findBy*/waitFor default to 1 s, too tight for full-app renders under parallel load
+configure({ asyncUtilTimeout: 4000 })
 
 afterEach(() => {
   cleanup()

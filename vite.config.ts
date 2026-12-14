@@ -41,5 +41,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // whole-app jsdom flows (stash, diary, playground) take 3–7 s when every file runs in parallel
+    testTimeout: 20_000,
   },
 })

@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { ComingSoonPage } from '../placeholder/ComingSoonPage'
+import { MAIN_NAV, navItem } from '../../app/navigation'
 import userEvent from '@testing-library/user-event'
 import { renderApp, resetDatabase } from '../../test/utils'
 import { listPolishes } from '../../data/polishRepo'
@@ -134,9 +137,19 @@ describe('My Stash — end to end in jsdom', () => {
     expect(await listPolishes()).toHaveLength(0)
   })
 
-  it('unbuilt destinations say so honestly', async () => {
-    renderApp('/playground') // Mani Diary shipped in Phase 5; Colour Playground is still to come
-    expect(await screen.findByRole('heading', { level: 1, name: 'Colour Playground' })).toBeInTheDocument()
+  it('the honest placeholder for unbuilt destinations has no pretend controls', async () => {
+    // every destination is built as of Phase 5; the placeholder stays for future ones
+    render(
+      <MemoryRouter>
+        <ComingSoonPage item={{ ...navItem('/playground'), ready: false }} intro="Something lovely." planned={['A planned thing']} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Colour Playground' })).toBeInTheDocument()
     expect(screen.getByText(/nothing on this page works yet/i)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('every navigation destination is built', () => {
+    for (const item of MAIN_NAV) expect(item.ready).toBe(true)
   })
 })
