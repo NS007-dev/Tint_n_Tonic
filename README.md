@@ -4,6 +4,9 @@
 
 Tint&Tonic is a nail polish studio that lives in your browser. It keeps track of the polishes I own, lets me test layering ideas before I paint, previews shades on my own hands through the camera, and keeps a diary of the manicures I've actually worn. Everything stays on your device: no accounts, no server, no API keys.
 
+## Quick reminder to self on things to work on: 
+* Fix the camera feature, the camera alignment on nails isn't neat or accurate as of yet
+* 
 ## Why I built it
 
 I paint my own nails roughly every two weeks, and it's one of my favourite hobbies. A lot of the fun happens before the brush even comes out: choosing a colour, wondering whether a sheer pink would look better over white, trying to remember if I already own something close to the shade I just saw online.
@@ -109,15 +112,15 @@ The camera only works in a secure context. `localhost` counts, so it works on yo
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Prepares the Try-On assets, then starts the Vite dev server |
-| `npm run build` | Prepares the assets, type-checks (`tsc -b`) and builds to `dist/` |
-| `npm run preview` | Serves the production build locally |
-| `npm run typecheck` | Type-checks only |
-| `npm test` | Runs the unit and integration tests once (Vitest) |
-| `npm run test:watch` | Runs the tests in watch mode |
-| `npm run assets:tryon` | Prepares the Try-On assets on their own |
+| Command                | What it does                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | Prepares the Try-On assets, then starts the Vite dev server       |
+| `npm run build`        | Prepares the assets, type-checks (`tsc -b`) and builds to `dist/` |
+| `npm run preview`      | Serves the production build locally                               |
+| `npm run typecheck`    | Type-checks only                                                  |
+| `npm test`             | Runs the unit and integration tests once (Vitest)                 |
+| `npm run test:watch`   | Runs the tests in watch mode                                      |
+| `npm run assets:tryon` | Prepares the Try-On assets on their own                           |
 
 ## Tech stack
 
