@@ -64,11 +64,11 @@ export function DupeFinder({ pool }: { pool: Polish[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
       {/* ---- target ---- */}
-      <section className="card min-w-0 space-y-4 p-5 sm:p-6" aria-labelledby="dupe-target">
-        <h2 id="dupe-target" className="font-serif text-2xl text-ink">
+      <section className="card min-w-0 space-y-4 border-t-4 border-t-ballet p-5 shadow-[var(--shadow-soft)] sm:p-6" aria-labelledby="dupe-target">
+        <h2 id="dupe-target" className="text-[2rem] leading-none text-ink">
           What are you trying to match?
         </h2>
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-cream p-1 ring-1 ring-line" role="radiogroup" aria-label="Match from">
+        <div className="segmented grid-cols-3" role="radiogroup" aria-label="Match from">
           {SOURCES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -76,7 +76,7 @@ export function DupeFinder({ pool }: { pool: Polish[] }) {
               role="radio"
               aria-checked={source === id}
               onClick={() => set({ src: id }, { replace: true })}
-              className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center text-xs leading-tight transition-colors sm:text-sm ${source === id ? 'bg-paper font-medium text-ink shadow-[var(--shadow-soft)]' : 'text-ink-soft hover:text-ink'}`}
+              className="seg flex flex-col items-center gap-1 px-1.5 text-center text-xs leading-tight sm:text-sm"
             >
               <Icon size={16} aria-hidden />
               {label}
@@ -125,7 +125,7 @@ export function DupeFinder({ pool }: { pool: Polish[] }) {
         )}
 
         {target && (
-          <div className="flex items-center gap-3 rounded-2xl bg-cream px-3 py-2.5 ring-1 ring-line" data-testid="dupe-target-summary">
+          <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-ballet-soft px-3 py-2.5" data-testid="dupe-target-summary">
             <NailSwatch hex={target.hex} finish={target.polish?.finish} opacity={target.polish?.opacity} secondaryHex={target.polish?.secondaryHex} size={34} />
             <div className="min-w-0">
               <p className="eyebrow">Matching</p>
@@ -140,10 +140,10 @@ export function DupeFinder({ pool }: { pool: Polish[] }) {
       {/* ---- results ---- */}
       <section className="min-w-0 space-y-4" aria-label="Matches" aria-live="polite">
         {!target || !groups || !result ? (
-          <div className="card p-6 text-sm text-ink-soft">Choose a colour, a photo or one of your polishes to see the closest shades in your stash.</div>
+          <div className="rounded-2xl border border-dashed border-ink/50 bg-paper p-6 text-sm text-ink-soft">Choose a colour, a photo or one of your polishes to see the closest shades in your stash.</div>
         ) : !result.singles.length && !result.layered.length ? (
           <div className="card p-6">
-            <h3 className="font-serif text-xl text-ink">Nothing close in your stash</h3>
+            <h3 className="text-2xl text-ink">Nothing close in your stash</h3>
             <p className="mt-1 text-sm text-ink-soft">No bottle comes within ΔE {MAX_DE} of this colour, and no simple layering idea gets close either. It might be one to look out for.</p>
           </div>
         ) : (
@@ -175,14 +175,15 @@ export function DupeFinder({ pool }: { pool: Polish[] }) {
   )
 }
 
-const TONES = { close: 'bg-[#e4f0e1] text-[#2f5a2b]', finish: 'bg-butter-soft text-ink-soft', approx: 'bg-lilac-soft text-ink-soft' }
+const TONES = { close: 'bg-pistachio text-[#1F1A2E]', finish: 'bg-butter text-[#1F1A2E]', approx: 'bg-lilac text-[#1F1A2E]' }
+const EDGES = { close: 'border-l-pistachio', finish: 'border-l-butter', approx: 'border-l-lilac' }
 
 function MatchGroup({ title, note, matches, tone, showFinish }: { title: string; note: string; matches: SingleMatch[]; tone: keyof typeof TONES; showFinish?: boolean }) {
   if (!matches.length) return null
   return (
-    <div className="card p-4 sm:p-5" data-testid={`group-${tone}`}>
-      <h3 className="font-serif text-xl text-ink">{title}</h3>
-      <p className="mb-2 text-xs text-ink-faint">{note}</p>
+    <div className={`card border-l-4 p-4 sm:p-5 ${EDGES[tone]}`} data-testid={`group-${tone}`}>
+      <h3 className="text-[1.6rem] leading-none text-ink">{title}</h3>
+      <p className="mt-1 mb-2 text-xs text-ink-soft">{note}</p>
       <ul className="space-y-0.5">
         {matches.map((m) => (
           <li key={m.polish.id}>
@@ -190,7 +191,7 @@ function MatchGroup({ title, note, matches, tone, showFinish }: { title: string;
               polish={m.polish}
               extra={
                 <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-                  <span className={`rounded-full px-2 py-0.5 text-[0.7rem] font-medium ${TONES[tone]}`}>{dELabel(m.dE)}</span>
+                  <span className={`mono rounded-lg px-1.5 py-0.5 text-[0.6rem] font-medium ${TONES[tone]}`}>{dELabel(m.dE)}</span>
                   {showFinish && <span className="text-[0.7rem] text-ink-faint">{FINISH_LABELS[m.polish.finish]}</span>}
                 </span>
               }
@@ -205,17 +206,17 @@ function MatchGroup({ title, note, matches, tone, showFinish }: { title: string;
 function LayeredGroup({ matches, pool }: { matches: LayeredMatch[]; pool: Polish[] }) {
   const byId = useMemo(() => new Map(pool.map((p) => [p.id, p])), [pool])
   return (
-    <div className="card border border-dashed border-cherry-soft/60 p-4 sm:p-5" data-testid="group-layered">
+    <div className="relative rounded-2xl border border-dashed border-line-strong bg-paper p-4 sm:p-5" data-testid="group-layered">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-serif text-xl text-ink">Layering ideas</h3>
-        <span className="rounded-full bg-cherry/10 px-2 py-0.5 text-[0.7rem] font-semibold tracking-wide text-cherry uppercase">Simulated estimate</span>
+        <h3 className="text-[1.6rem] leading-none text-ink">Layering ideas</h3>
+        <span className="-rotate-3 border-2 border-double border-cherry px-1.5 py-0.5 text-xs font-bold text-cherry">Simulated estimate</span>
       </div>
       <p className="mb-3 text-xs text-ink-faint">
         Two bottles from your stash{pool.some((p) => p.isDemo) ? ' (samples are labelled)' : ''}, layered and simulated with the Layering Lab's model. On paper these come out closer than any single bottle, but they're estimates, not exact matches.
       </p>
       <ul className="space-y-3">
         {matches.map((m) => (
-          <li key={`${m.base.id}+${m.topper.id}`} className="flex items-center gap-3 rounded-2xl bg-cream p-2.5 ring-1 ring-line">
+          <li key={`${m.base.id}+${m.topper.id}`} className="flex items-center gap-3 rounded-lg border border-ink/25 bg-cream p-2.5">
             <div className="shrink-0">
               <NailCanvas layers={resolveLayers(m.layers, (id) => byId.get(id))} topCoat="glossy" size={44} label={`Simulated ${m.base.name} under ${m.topper.name}`} />
             </div>
@@ -223,7 +224,7 @@ function LayeredGroup({ matches, pool }: { matches: LayeredMatch[]; pool: Polish
               <Stack label="Base" polish={m.base} coats={m.base.coats} />
               <Stack label="Topper" polish={m.topper} coats={m.topperCoats} />
             </div>
-            <span className="shrink-0 rounded-full bg-cherry/10 px-2 py-0.5 text-[0.7rem] font-medium text-cherry">≈ ΔE {m.dE.toFixed(1)}</span>
+            <span className="mono shrink-0 rounded-lg bg-ballet-soft px-1.5 py-0.5 text-[0.6rem] font-medium text-ink">≈ ΔE {m.dE.toFixed(1)}</span>
           </li>
         ))}
       </ul>

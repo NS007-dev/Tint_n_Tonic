@@ -188,7 +188,7 @@ function Preview({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3 rounded-2xl bg-cream/70 px-4 py-3 ring-1 ring-line">
+      <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-powder-soft px-4 py-3">
         <SourceIcon size={22} className="shrink-0 text-cherry" />
         <p className="text-sm text-ink-soft">
           {parsed.source === 'zip' ? 'ZIP backup' : parsed.imageMode === 'embedded' ? 'JSON backup with photos' : 'JSON backup (photo references only)'}
@@ -235,8 +235,8 @@ function Preview({
       )}
 
       {plan.rejected.length > 0 && (
-        <details className="rounded-2xl bg-[#f8e1e4]/60 p-4 ring-1 ring-[#e9c3c9]">
-          <summary className="cursor-pointer font-medium text-[#82222f]">
+        <details className="rounded-2xl bg-danger-soft/60 p-4 ring-1 ring-danger/50">
+          <summary className="cursor-pointer font-medium text-danger-deep">
             {plural(plan.rejected.length, 'record')} can't be imported
           </summary>
           <ul className="mt-2 space-y-1 text-sm text-ink-soft">
@@ -267,7 +267,7 @@ function Preview({
         </label>
       )}
 
-      <p className="rounded-2xl bg-paper px-4 py-3 text-sm leading-relaxed text-ink ring-1 ring-line">
+      <p className="rounded-2xl bg-paper px-4 py-3 text-sm leading-relaxed text-ink ring-1 ring-ink/20">
         <strong className="font-medium">What will happen: </strong>
         {planIsEmpty(plan) ? (
           'there is nothing new to add. Your studio already has everything in this backup that can be imported.'
@@ -285,11 +285,11 @@ function Preview({
 
 function Stat({ label, total, added, note }: { label: string; total: number; added: number; note?: string }) {
   return (
-    <div className="rounded-2xl bg-paper px-3.5 py-3 ring-1 ring-line">
+    <div className="rounded-2xl bg-paper px-3.5 py-3 ring-1 ring-ink/20">
       <dt className="eyebrow">{label}</dt>
-      <dd className="mt-1 font-serif text-3xl text-ink tabular-nums">{total}</dd>
+      <dd className="mt-1 font-display text-3xl text-ink tabular-nums">{total}</dd>
       <dd className="text-xs text-ink-soft">{added === total ? (total ? 'all will be added' : 'none') : `${added} will be added`}</dd>
-      {note && <dd className="text-xs text-[#9e2c3a]">{note}</dd>}
+      {note && <dd className="text-xs text-danger">{note}</dd>}
     </div>
   )
 }
@@ -310,10 +310,10 @@ function Choice({ checked, onChange, title, text }: { checked: boolean; onChange
 
 function Callout({ tone, title, children }: { tone: 'error' | 'warning' | 'info' | 'success'; title: string; children: ReactNode }) {
   const styles = {
-    error: { box: 'bg-[#f8e1e4]/70 ring-[#e9c3c9]', icon: <CircleAlert size={18} className="text-[#9e2c3a]" /> },
+    error: { box: 'bg-danger-soft/70 ring-danger/50', icon: <CircleAlert size={18} className="text-danger" /> },
     warning: { box: 'bg-peach-soft/70 ring-peach', icon: <TriangleAlert size={18} className="text-cherry" /> },
     info: { box: 'bg-lilac-soft/60 ring-lilac', icon: <Info size={18} className="text-cherry-soft" /> },
-    success: { box: 'bg-[#e6f0e3] ring-[#c7dcc1]', icon: <CircleCheck size={18} className="text-[#4f7a46]" /> },
+    success: { box: 'bg-pistachio-soft ring-pistachio', icon: <CircleCheck size={18} className="text-[#2F6B3A]" /> },
   }[tone]
   return (
     <div className={`flex gap-3 rounded-2xl p-4 ring-1 ${styles.box}`} role={tone === 'error' ? 'alert' : undefined}>

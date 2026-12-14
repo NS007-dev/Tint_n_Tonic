@@ -43,7 +43,7 @@ export function CalibrationPanel() {
               role="tab"
               aria-selected={finger === f}
               onClick={() => setFinger(f)}
-              className={`chip px-2.5 py-1 text-xs ${finger === f ? 'border-cherry bg-cherry text-cream hover:text-cream' : ''}`}
+              className={`chip px-2.5 py-1 text-xs ${finger === f ? 'border-butter bg-butter text-[#1F1A2E] hover:text-[#1F1A2E]' : ''}`}
             >
               {FINGER_LABELS[f]}
               {!isNeutral(tryOn.calibration[f]) && <span className="size-1.5 rounded-full bg-current" aria-label="(adjusted)" />}
@@ -97,7 +97,7 @@ export function CalibrationPanel() {
             <label htmlFor={`${ids}-shape`} className="mb-1 block text-xs font-medium text-ink-soft">
               Nail outline
             </label>
-            <select id={`${ids}-shape`} className="field h-9 cursor-pointer rounded-full py-0 text-sm capitalize" value={tryOn.shape} onChange={(e) => setTryOn({ shape: e.target.value as NailShape })}>
+            <select id={`${ids}-shape`} className="field h-9 cursor-pointer py-0 text-sm capitalize" value={tryOn.shape} onChange={(e) => setTryOn({ shape: e.target.value as NailShape })}>
               {NAIL_SHAPES.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -109,7 +109,7 @@ export function CalibrationPanel() {
             <label htmlFor={`${ids}-delegate`} className="mb-1 block text-xs font-medium text-ink-soft">
               Processing
             </label>
-            <select id={`${ids}-delegate`} className="field h-9 cursor-pointer rounded-full py-0 text-sm" value={tryOn.delegate} onChange={(e) => setTryOn({ delegate: e.target.value as TryOnDelegate })}>
+            <select id={`${ids}-delegate`} className="field h-9 cursor-pointer py-0 text-sm" value={tryOn.delegate} onChange={(e) => setTryOn({ delegate: e.target.value as TryOnDelegate })}>
               {TRYON_DELEGATES.map((d) => (
                 <option key={d} value={d}>
                   {DELEGATE_LABELS[d]}

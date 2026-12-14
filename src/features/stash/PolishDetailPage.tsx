@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Copy, Heart, Pencil, Trash2 } from 'lucide-react'
 import { useStudioData } from '../../data/StudioDataProvider'
 import { FINISH_LABELS, OPACITY_LABELS } from '../../data/types'
-import { COLOR_FAMILIES, colorDistance, colorFamily, describeDistance } from '../../lib/color'
+import { COLOR_FAMILIES, colorDistance, colorFamily, describeDistance, isDark } from '../../lib/color'
 import { NailSwatch } from '../../components/NailSwatch'
+import { PolishBottle } from '../../components/PolishBottle'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { useFeedback } from '../../components/Feedback'
@@ -47,11 +48,11 @@ export function PolishDetailPage() {
 
   if (!polish) {
     return (
-      <div className="card">
+      <div className="rounded-2xl border border-dashed border-ink/50 bg-paper">
         <EmptyState
           title="This shade isn't in your stash"
           action={
-            <Link to="/stash" className="text-cherry underline underline-offset-4">
+            <Link to="/stash" className="text-link">
               Back to My Stash
             </Link>
           }
@@ -100,21 +101,27 @@ export function PolishDetailPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <Link to="/stash" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-cherry">
+    <div className="space-y-12">
+      <Link to="/stash" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> My Stash
       </Link>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        {/* visual */}
-        <div className="card relative overflow-hidden">
-          <div
-            className="flex min-h-80 items-center justify-center gap-6 p-8"
-            style={{ background: `radial-gradient(circle at 50% 40%, ${polish.hex}33, transparent 65%)` }}
-          >
-            <NailSwatch hex={polish.hex} finish={polish.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} size={130} tilt={-6} title={`${polish.name} swatch`} />
+        {/* visual: the colour itself as the backdrop, the bottle and the swatch on a disc */}
+        <div className="relative overflow-hidden rounded-2xl border border-line-strong" style={{ background: polish.hex }}>
+          <span className={`absolute top-3 left-3 text-xs font-semibold ${isDark(polish.hex) ? 'text-white/85' : 'text-[#1F1A2E]/75'}`} aria-hidden>
+            {FINISH_LABELS[polish.finish]} · {OPACITY_LABELS[polish.opacity]}
+          </span>
+          <div className="relative flex min-h-96 items-center justify-center gap-4 p-8 sm:gap-8">
+            <span className="absolute size-72 rounded-full border border-line-strong bg-cream" aria-hidden />
+            <span className="relative hidden -rotate-6 sm:block">
+              <PolishBottle hex={polish.hex} finish={polish.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} height={170} />
+            </span>
+            <span className="relative">
+              <NailSwatch hex={polish.hex} finish={polish.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} size={110} tilt={6} title={`${polish.name} swatch`} />
+            </span>
             {photo.url && (
-              <img src={photo.url} alt={`Bottle of ${polish.name}`} className="max-h-72 w-2/5 rotate-3 rounded-2xl bg-white object-cover p-1.5 shadow-[var(--shadow-lift)]" />
+              <img src={photo.url} alt={`Bottle of ${polish.name}`} className="relative max-h-64 w-1/3 rotate-3 border border-line-strong bg-white object-cover p-1.5 shadow-[var(--shadow-soft)]" />
             )}
           </div>
           {photo.loading && <div className="skeleton absolute right-6 bottom-6 size-24" />}
@@ -127,26 +134,27 @@ export function PolishDetailPage() {
               <p className="eyebrow">{polish.brand || 'Unknown brand'}</p>
               {polish.isDemo && <DemoBadge />}
             </div>
-            <h1 className="mt-1 text-4xl leading-tight text-ink sm:text-5xl">{polish.name}</h1>
+            <h1 className="display mt-3 text-[3.6rem] text-ink sm:text-[5rem]">{polish.name}</h1>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <Button variant={polish.favourite ? 'primary' : 'secondary'} onClick={() => void toggleFavourite(polish.id)} aria-pressed={polish.favourite}>
               <Heart size={16} fill={polish.favourite ? 'currentColor' : 'none'} /> {polish.favourite ? 'Favourite' : 'Add to favourites'}
             </Button>
             <Button variant="secondary" onClick={() => openEdit(polish)}>
               <Pencil size={16} /> Edit
             </Button>
-            <Button variant="ghost" onClick={() => void handleDelete()} className="text-[#9e2c3a] hover:bg-[#f8e1e4] hover:text-[#82222f]">
+            <Button variant="ghost" onClick={() => void handleDelete()} className="text-danger hover:bg-danger-soft hover:text-danger-deep">
               <Trash2 size={16} /> Delete
             </Button>
           </div>
 
-          <dl className="card grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3">
+          {/* the label: printed like an ingredient panel */}
+          <dl className="grid grid-cols-2 border-t border-l border-line-strong bg-paper sm:grid-cols-3 [&>div]:border-r [&>div]:border-b [&>div]:border-line [&>div]:px-4 [&>div]:py-3">
             <div>
               <dt className="eyebrow">Colour</dt>
               <dd className="mt-1 flex items-center gap-2">
-                <span className="size-4 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]" style={{ background: polish.hex }} />
+                <span className="size-4 rounded-lg border border-line-strong" style={{ background: polish.hex }} />
                 <button type="button" onClick={() => void copyHex()} className="inline-flex items-center gap-1 font-mono text-sm hover:text-cherry" title="Copy hex">
                   {polish.hex} <Copy size={12} />
                 </button>
@@ -156,7 +164,7 @@ export function PolishDetailPage() {
               <div>
                 <dt className="eyebrow">{polish.finish === 'thermal' ? 'Warm state' : 'Shift colour'}</dt>
                 <dd className="mt-1 flex items-center gap-2 font-mono text-sm">
-                  <span className="size-4 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]" style={{ background: polish.secondaryHex }} />
+                  <span className="size-4 rounded-lg border border-line-strong" style={{ background: polish.secondaryHex }} />
                   {polish.secondaryHex}
                 </dd>
               </div>
@@ -186,7 +194,7 @@ export function PolishDetailPage() {
           </dl>
 
           {polish.notes && (
-            <blockquote className="relative rounded-2xl bg-butter-soft/70 px-5 py-4 font-serif text-lg leading-relaxed text-ink italic ring-1 ring-butter">
+            <blockquote className="relative border-l-4 border-cherry bg-paper px-5 py-4 text-lg leading-relaxed text-ink">
               “{polish.notes}”
             </blockquote>
           )}
@@ -194,9 +202,9 @@ export function PolishDetailPage() {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="card p-5">
-          <h2 className="text-2xl">Saved combinations</h2>
-          <p className="mt-1 text-sm text-ink-soft">Layering Lab recipes that use this shade.</p>
+        <div>
+          <h2 className="border-b border-line-strong pb-2 text-[2.2rem] leading-none">Saved combinations</h2>
+          <p className="mt-2 text-sm text-ink-soft">Layering Lab recipes that use this shade.</p>
           {relatedCombos.length ? (
             <div className="mt-4">
               <CombinationLinkList combinations={relatedCombos} />
@@ -205,9 +213,9 @@ export function PolishDetailPage() {
             <EmptyState
               compact
               title="No combinations yet"
-              tones={[polish.hex, '#FFF8EE', polish.hex]}
+              tones={[polish.hex, '#FFFCF5', polish.hex]}
               action={
-                <Link to="/lab" className="text-sm text-cherry underline underline-offset-4">
+                <Link to="/lab" className="text-link text-sm">
                   Experiment in the Layering Lab
                 </Link>
               }
@@ -216,8 +224,8 @@ export function PolishDetailPage() {
             </EmptyState>
           )}
           {relatedManis.length > 0 && (
-            <div className="mt-5 border-t border-line pt-4">
-              <h3 className="font-serif text-xl">Worn in your diary</h3>
+            <div className="mt-8">
+              <h3 className="text-[1.6rem] leading-none">Worn in your diary</h3>
               <div className="mt-2">
                 <ManicureLinkList manicures={relatedManis} />
               </div>
@@ -225,14 +233,14 @@ export function PolishDetailPage() {
           )}
         </div>
 
-        <div className="card p-5">
-          <h2 className="text-2xl">Close relatives</h2>
-          <p className="mt-1 text-sm text-ink-soft">Nearest colours in your stash by colour distance (ΔE). Approximate: finish and photos matter too.</p>
+        <div>
+          <h2 className="border-b border-line-strong pb-2 text-[2.2rem] leading-none">Close relatives</h2>
+          <p className="mt-2 text-sm text-ink-soft">Nearest colours in your stash by colour distance (ΔE). Approximate: finish and photos matter too.</p>
           {similar.length ? (
             <ul className="mt-4 space-y-1">
               {similar.map(({ polish: p, dE }) => (
                 <li key={p.id}>
-                  <Link to={`/stash/${p.id}`} className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-cream">
+                  <Link to={`/stash/${p.id}`} className="flex items-center gap-3 border-b border-ink/15 px-1 py-2 transition-colors hover:bg-[var(--sec-soft)]">
                     <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={22} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[0.95rem]">{p.name}</span>
@@ -240,7 +248,7 @@ export function PolishDetailPage() {
                     </span>
                     <span className="text-right text-xs text-ink-soft">
                       {describeDistance(dE)}
-                      <span className="block text-ink-faint tabular-nums">ΔE {dE.toFixed(1)}</span>
+                      <span className="mono block text-[0.6rem] text-ink-faint">ΔE {dE.toFixed(1)}</span>
                     </span>
                   </Link>
                 </li>

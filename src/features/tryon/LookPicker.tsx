@@ -53,9 +53,9 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
 
   if (!pool.length) {
     return (
-      <p className="rounded-2xl bg-cream/70 p-4 text-sm text-ink-soft ring-1 ring-line">
+      <p className="rounded-2xl border border-dashed border-ink/30 p-4 text-sm text-ink-soft">
         Try-On paints polishes from your stash.{' '}
-        <Link to="/stash" className="text-cherry underline underline-offset-4">
+        <Link to="/stash" className="text-link">
           Add a polish
         </Link>{' '}
         first.
@@ -70,7 +70,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1 ring-1 ring-line" role="tablist" aria-label="What to try on">
+      <div className="grid grid-cols-2 gap-0 overflow-hidden rounded-lg border border-ink/40" role="tablist" aria-label="What to try on">
         {(['polish', 'combination'] as const).map((k) => (
           <button
             key={k}
@@ -82,7 +82,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
               if (k === 'polish' && tab !== 'polish') onChange(firstChoice(pool, true)!)
               if (k === 'combination' && combinations[0]) onChange({ kind: 'combination', combinationId: combinations[0].id, topCoat: null })
             }}
-            className={`rounded-full px-3 py-1.5 text-sm transition-colors disabled:opacity-40 ${tab === k ? 'bg-paper font-medium text-ink shadow-[var(--shadow-soft)]' : 'text-ink-soft hover:text-ink'}`}
+            className={`px-3 py-2 text-sm font-semibold transition-colors disabled:opacity-40 ${tab === k ? 'bg-ink text-cream' : 'text-ink-soft hover:text-ink'}`}
           >
             {k === 'polish' ? 'Polish' : `Lab combination${combinations.length ? '' : 's (none yet)'}`}
           </button>
@@ -101,7 +101,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
                   aria-label={`${p.name}${p.isDemo ? ' (sample)' : ''}`}
                   title={p.name}
                   onClick={() => onChange({ kind: 'polish', polishId: p.id, finish: null, topCoat: choice?.kind === 'polish' ? choice.topCoat : 'glossy' })}
-                  className={`flex w-16 flex-col items-center rounded-2xl px-1 pt-2 pb-1 transition-colors ${on ? 'bg-ballet-soft ring-2 ring-cherry' : 'hover:bg-cream'}`}
+                  className={`flex w-16 flex-col items-center rounded-lg border px-1 pt-2 pb-1 transition-[background,transform] ${on ? '-translate-y-1 border-butter bg-butter-soft' : 'border-transparent hover:bg-ink/5'}`}
                 >
                   <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={22} />
                   <span className="mt-1 line-clamp-1 w-full text-center text-[0.65rem] text-ink-soft">{p.name}</span>
@@ -120,7 +120,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
                   type="button"
                   aria-pressed={on}
                   onClick={() => onChange({ kind: 'combination', combinationId: c.id, topCoat: null })}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left transition-colors ${on ? 'bg-ballet-soft ring-2 ring-cherry' : 'hover:bg-cream'}`}
+                  className={`flex w-full items-center gap-3 rounded-lg border px-2 py-1.5 text-left transition-colors ${on ? 'border-butter bg-butter-soft' : 'border-transparent hover:bg-ink/5'}`}
                 >
                   <CombinationPreview combination={c} size={20} />
                   <span className="min-w-0 flex-1 truncate text-sm text-ink">{c.name}</span>
@@ -141,7 +141,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
               </label>
               <select
                 id={`${ids}-finish`}
-                className="field h-9 cursor-pointer rounded-full py-0 text-sm"
+                className="field h-9 cursor-pointer py-0 text-sm"
                 value={choice.finish ?? selectedPolish.finish}
                 onChange={(e) => onChange({ ...choice, finish: e.target.value as Finish })}
               >
@@ -160,7 +160,7 @@ export function LookPicker({ choice, onChange, intensity, onIntensity }: Props) 
             </label>
             <select
               id={`${ids}-top`}
-              className="field h-9 cursor-pointer rounded-full py-0 text-sm"
+              className="field h-9 cursor-pointer py-0 text-sm"
               value={currentTopCoat}
               onChange={(e) => choice && onChange({ ...choice, topCoat: e.target.value as TopCoat } as LookChoice)}
             >

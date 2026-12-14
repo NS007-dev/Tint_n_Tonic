@@ -24,14 +24,14 @@ export function ProgressBar({ progress }: { progress: ImportProgress | ExportPro
         )}
       </div>
       <div
-        className="h-2 overflow-hidden rounded-full bg-cream ring-1 ring-line"
+        className="h-3 overflow-hidden rounded-lg border border-line-strong bg-paper"
         role="progressbar"
         aria-label={LABELS[progress.stage]}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
       >
-        <div className="h-full rounded-full bg-cherry transition-[width] duration-200" style={{ width: `${Math.max(4, pct)}%` }} />
+        <div className="h-full bg-[repeating-linear-gradient(-45deg,var(--color-ink)_0_5px,var(--sec)_5px_10px)] transition-[width] duration-200" style={{ width: `${Math.max(4, pct)}%` }} />
       </div>
     </div>
   )

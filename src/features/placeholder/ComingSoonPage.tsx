@@ -22,13 +22,13 @@ export function ComingSoonPage({ item, intro, planned }: Props) {
       <div className="card grid gap-8 overflow-hidden p-6 sm:p-8 md:grid-cols-[auto_1fr]">
         <div className="flex items-center justify-center md:px-6" aria-hidden>
           <div className="relative">
-            <span className="absolute -top-3 -left-4 inline-flex size-12 items-center justify-center rounded-2xl bg-cherry text-cream shadow-[var(--shadow-lift)]">
+            <span className="absolute -top-3 -left-4 inline-flex size-12 items-center justify-center rounded-2xl border border-line-strong bg-cherry text-white shadow-[var(--shadow-soft)]">
               <Icon size={22} />
             </span>
             <div className="flex items-end gap-1">
-              <NailSwatch hex="#EBC4D2" finish="sheer" opacity="sheer" size={44} tilt={-10} />
-              <NailSwatch hex="#D9CBE9" finish="pearl" size={52} />
-              <NailSwatch hex="#F5E4A9" finish="shimmer" size={44} tilt={10} />
+              <NailSwatch hex="#FFB3CB" finish="sheer" opacity="sheer" size={44} tilt={-10} />
+              <NailSwatch hex="#C9B6F2" finish="pearl" size={52} />
+              <NailSwatch hex="#FFE27A" finish="shimmer" size={44} tilt={10} />
             </div>
           </div>
         </div>

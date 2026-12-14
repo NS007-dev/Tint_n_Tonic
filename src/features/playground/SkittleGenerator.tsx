@@ -87,9 +87,9 @@ export function SkittleGenerator({ pool, hiddenSamples }: { pool: Polish[]; hidd
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-start">
-      <section className="card min-w-0 space-y-5 p-5 sm:p-6" aria-labelledby="skittle-title">
+      <section className="card min-w-0 space-y-5 border-t-4 border-t-butter p-5 shadow-[var(--shadow-soft)] sm:p-6" aria-labelledby="skittle-title">
         <div>
-          <h2 id="skittle-title" className="font-serif text-2xl text-ink">
+          <h2 id="skittle-title" className="text-[2rem] leading-none text-ink">
             Skittle mani
           </h2>
           <p className="text-sm text-ink-soft">A different shade on every finger. Lock the ones you love and shuffle the rest.</p>
@@ -105,18 +105,18 @@ export function SkittleGenerator({ pool, hiddenSamples }: { pool: Polish[]; hidd
         <p className="-mt-3 text-xs text-ink-faint">{SKITTLE_MODE_LABELS[mode].blurb}</p>
 
         {!enough ? (
-          <div className="rounded-2xl bg-cream p-5 text-center ring-1 ring-line" data-testid="skittle-too-few">
-            <p className="font-serif text-lg text-ink">Skittles need at least {FINGER_COUNT} polishes</p>
+          <div className="rounded-2xl border border-dashed border-ink/50 bg-cream p-5 text-center" data-testid="skittle-too-few">
+            <p className="text-xl text-ink font-bold [font-stretch:85%]">Skittles need at least {FINGER_COUNT} polishes</p>
             <p className="mt-1 text-sm text-ink-soft">
               You have {pool.length} available{hiddenSamples ? `, and ${hiddenSamples} sample shades are hidden (Settings → Show samples)` : ''}. Every finger gets a different shade, so add a few more bottles to My Stash.
             </p>
-            <Link to="/stash" className="mt-2 inline-block text-sm text-cherry underline underline-offset-4">
+            <Link to="/stash" className="text-link mt-2 inline-block text-sm">
               Go to My Stash
             </Link>
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-5 gap-1 sm:gap-3" aria-label="Your skittle hand" data-testid="skittle-hand">
+            <ul className="grid grid-cols-5 gap-1 rounded-2xl bg-butter-soft px-1 pt-3 pb-3 sm:gap-3 sm:px-3" aria-label="Your skittle hand" data-testid="skittle-hand">
               {nails.map((id, i) => {
                 const p = id ? byId.get(id) : undefined
                 const isLocked = locked.has(i)
@@ -129,10 +129,10 @@ export function SkittleGenerator({ pool, hiddenSamples }: { pool: Polish[]; hidd
                           <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={i === 0 ? 66 : 60} tilt={TILT[i]} className="hidden sm:block" />
                         </Link>
                       ) : (
-                        <span className="grid h-[69px] w-[46px] place-items-center rounded-t-full rounded-b-2xl border-2 border-dashed border-line-strong text-[0.6rem] text-ink-faint sm:h-[90px] sm:w-[60px]">{id ? 'Gone' : ''}</span>
+                        <span className="grid h-[69px] w-[46px] place-items-center rounded-t-full rounded-b-md border-2 border-dashed border-ink/40 text-[0.6rem] text-ink-faint sm:h-[90px] sm:w-[60px]">{id ? 'Gone' : ''}</span>
                       )}
                     </div>
-                    <p className="mt-1 text-[0.65rem] tracking-wide text-ink-faint uppercase">{FINGER_NAMES[i]}</p>
+                    <p className="mt-1.5 text-xs font-semibold text-ink-soft">{FINGER_NAMES[i]}</p>
                     <p className="line-clamp-2 min-h-[2.2em] w-full text-[0.7rem] leading-tight text-ink sm:text-xs">{p ? p.name : id ? 'Not available' : '—'}</p>
                     {p?.isDemo && <DemoBadge className="mt-0.5 !px-1 !text-[0.55rem]" />}
                     <button
@@ -141,7 +141,7 @@ export function SkittleGenerator({ pool, hiddenSamples }: { pool: Polish[]; hidd
                       disabled={!id}
                       aria-pressed={isLocked}
                       aria-label={`${isLocked ? 'Unlock' : 'Lock'} ${FINGER_NAMES[i].toLowerCase()}`}
-                      className={`mt-1 grid size-9 place-items-center rounded-full ring-1 transition-colors disabled:opacity-40 ${isLocked ? 'bg-cherry text-cream ring-cherry' : 'bg-paper text-ink-soft ring-line hover:text-cherry'}`}
+                      className={`mt-1 grid size-9 place-items-center rounded-lg border transition-[transform,background] disabled:opacity-40 ${isLocked ? 'rotate-[-6deg] border-line-strong bg-ink text-butter' : 'border-ink/40 bg-paper text-ink-soft hover:border-line-strong hover:text-ink'}`}
                     >
                       {isLocked ? <Lock size={15} /> : <LockOpen size={15} />}
                     </button>
@@ -189,9 +189,9 @@ function RandomPick({ pool }: { pool: Polish[] }) {
   }
 
   return (
-    <section className="card min-w-0 space-y-4 p-5 sm:p-6" aria-labelledby="pick-title">
+    <section className="card min-w-0 space-y-4 border-t-4 border-t-lilac p-5 shadow-[var(--shadow-soft)] sm:p-6" aria-labelledby="pick-title">
       <div>
-        <h2 id="pick-title" className="font-serif text-2xl text-ink">
+        <h2 id="pick-title" className="text-[2rem] leading-none text-ink">
           Pick one for me
         </h2>
         <p className="text-sm text-ink-soft">Can't decide? Narrow it down (or don't) and let chance choose.</p>
@@ -225,7 +225,7 @@ function RandomPick({ pool }: { pool: Polish[] }) {
         </div>
       </div>
       <label className="flex items-center gap-2 text-sm text-ink-soft">
-        <input type="checkbox" className="size-4 accent-cherry" checked={favouritesOnly} onChange={(e) => set({ pfav: e.target.checked ? '1' : null }, { replace: true })} />
+        <input type="checkbox" className="size-4" checked={favouritesOnly} onChange={(e) => set({ pfav: e.target.checked ? '1' : null }, { replace: true })} />
         Favourites only
       </label>
       <Button onClick={pick} className="w-full justify-center">
@@ -233,15 +233,15 @@ function RandomPick({ pool }: { pool: Polish[] }) {
       </Button>
 
       {noMatch ? (
-        <p className="rounded-xl bg-cream px-3 py-2.5 text-sm text-ink-soft ring-1 ring-line" role="status">
+        <p className="rounded-2xl border border-dashed border-ink/50 px-3 py-2.5 text-sm text-ink-soft" role="status">
           No polish matches those filters. Try a different colour family or finish.
         </p>
       ) : picked ? (
-        <Link to={`/stash/${picked.id}`} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-ballet-soft via-cream to-butter-soft p-4 ring-1 ring-line" data-testid="random-pick">
+        <Link to={`/stash/${picked.id}`} className="flex items-center gap-4 rounded-2xl border border-line-strong bg-lilac-soft p-4 shadow-[var(--shadow-soft)] transition-transform hover:-rotate-1" data-testid="random-pick">
           <NailSwatch hex={picked.hex} finish={picked.finish} opacity={picked.opacity} secondaryHex={picked.secondaryHex} size={52} tilt={-6} />
           <div className="min-w-0">
             <p className="eyebrow">Today, wear</p>
-            <p className="truncate font-serif text-xl text-ink">{picked.name}</p>
+            <p className="display truncate text-[2rem] text-ink">{picked.name}</p>
             <p className="flex items-center gap-1.5 truncate text-xs text-ink-faint">
               {picked.brand || 'No brand'} · {FINISH_LABELS[picked.finish]}
               {picked.isDemo && <DemoBadge />}

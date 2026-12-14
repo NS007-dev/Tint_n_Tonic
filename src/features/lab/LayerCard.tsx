@@ -26,31 +26,31 @@ export function LayerCard({ layer, resolved, position, total, dispatch, onReplac
   return (
     <li
       aria-label={`${isBase ? 'Base' : `Layer ${position + 1}`}: ${name}`}
-      className={`rounded-2xl bg-paper p-3.5 ring-1 transition-opacity sm:p-4 ${missing ? 'ring-[#e9c3c9]' : 'ring-line'} ${layer.visible ? '' : 'opacity-60'}`}
+      className={`relative rounded-2xl border bg-paper p-3.5 transition-opacity sm:p-4 ${missing ? 'border-dashed border-danger' : 'border-line-strong'} ${layer.visible ? '' : 'opacity-60'}`}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cream font-serif text-sm text-ink-soft ring-1 ring-line" aria-hidden>
+        <span className="display flex size-9 shrink-0 items-center justify-center rounded-lg bg-pistachio text-[1.5rem] text-[#1F1A2E]" aria-hidden>
           {position + 1}
         </span>
         <span className="shrink-0">
           {polish ? (
             <NailSwatch hex={polish.hex} finish={layer.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} size={24} />
           ) : (
-            <span className="flex h-9 w-6 items-center justify-center rounded-full border-2 border-dashed border-[#d9a3ad] text-[#9e2c3a]">
+            <span className="flex h-9 w-6 items-center justify-center rounded-t-full border-2 border-dashed border-danger/60 text-danger">
               <TriangleAlert size={12} />
             </span>
           )}
         </span>
         <div className="min-w-0 flex-1">
           <p className="eyebrow">{isBase ? 'Base' : position === total - 1 ? 'Top layer' : `Layer ${position + 1}`}</p>
-          <p className="truncate font-serif text-[1.05rem] leading-tight text-ink">{name}</p>
+          <p className="truncate text-[1.2rem] leading-tight font-bold text-ink [font-stretch:85%]">{name}</p>
           {polish ? (
             <p className="truncate text-xs text-ink-faint">
               {polish.brand || 'Unknown brand'}
               {polish.isDemo && ' · Sample'}
             </p>
           ) : (
-            <p className="text-xs text-[#9e2c3a]">This polish is no longer in your stash.</p>
+            <p className="text-xs text-danger">This polish is no longer in your stash.</p>
           )}
         </div>
         <div className="flex shrink-0 items-center">
@@ -101,7 +101,7 @@ export function LayerCard({ layer, resolved, position, total, dispatch, onReplac
             <span id={`${ids}-coats`} className="mb-1 block text-xs font-medium text-ink-soft">
               Coats
             </span>
-            <div className="inline-flex items-center rounded-full border border-line-strong bg-white/80" role="group" aria-labelledby={`${ids}-coats`}>
+            <div className="stepper" role="group" aria-labelledby={`${ids}-coats`}>
               <button type="button" className="p-2 text-ink-soft hover:text-cherry disabled:opacity-30" aria-label={`Fewer coats of ${name}`} disabled={layer.coats <= 1} onClick={() => dispatch({ type: 'set-coats', key: k, coats: layer.coats - 1 })}>
                 <Minus size={14} />
               </button>
@@ -119,7 +119,7 @@ export function LayerCard({ layer, resolved, position, total, dispatch, onReplac
             </label>
             <select
               id={`${ids}-finish`}
-              className="field h-9 w-full cursor-pointer rounded-full py-0 pr-8 text-sm sm:w-auto"
+              className="field h-9 w-full cursor-pointer py-0 pr-8 text-sm sm:w-auto"
               value={layer.finish}
               onChange={(e) => dispatch({ type: 'set-finish', key: k, finish: e.target.value as Finish })}
             >

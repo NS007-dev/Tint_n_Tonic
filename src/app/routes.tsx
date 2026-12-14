@@ -31,7 +31,7 @@ function NotFound() {
       <EmptyState
         title="This page has chipped"
         action={
-          <Link to="/" className="text-cherry underline underline-offset-4">
+          <Link to="/" className="text-link">
             Back to your studio
           </Link>
         }

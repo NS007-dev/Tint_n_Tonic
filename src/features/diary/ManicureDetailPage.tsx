@@ -42,7 +42,7 @@ export function ManicureDetailPage() {
         <EmptyState
           title="This entry has chipped off"
           action={
-            <Link to="/diary" className="text-cherry underline underline-offset-4">
+            <Link to="/diary" className="text-link">
               Back to your diary
             </Link>
           }
@@ -78,15 +78,24 @@ export function ManicureDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/diary" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-cherry">
+      <Link to="/diary" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> Mani Diary
       </Link>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
         {/* photos */}
-        <section aria-label="Photos" className="min-w-0 space-y-3">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-ballet-soft ring-1 ring-line sm:aspect-[4/3] lg:aspect-[4/5]">
-            {photoCount ? <MainPhoto id={manicure.imageIds[photoIndex] ?? manicure.imageIds[0]} alt={`${title}, photo ${photoIndex + 1} of ${photoCount}`} /> : <ManicureCover manicure={manicure} />}
+        <section aria-label="Photos" className="min-w-0 space-y-5">
+          <div className="relative -rotate-1 bg-white p-3 pb-10 shadow-[0_14px_30px_-16px_rgb(31_26_46/0.55)] ring-1 ring-[#1F1A2E]/10">
+            <span className="tape -top-3 left-6 -rotate-12" aria-hidden />
+            <span className="tape -top-3 right-6 rotate-12" style={{ ['--tape' as string]: 'rgb(169 203 240 / 0.85)' }} aria-hidden />
+            <div className="relative aspect-[4/5] overflow-hidden bg-cream sm:aspect-[4/3] lg:aspect-[4/5]">
+              {photoCount ? <MainPhoto id={manicure.imageIds[photoIndex] ?? manicure.imageIds[0]} alt={`${title}, photo ${photoIndex + 1} of ${photoCount}`} /> : <ManicureCover manicure={manicure} />}
+            </div>
+            {photoCount > 1 && (
+              <span className="absolute right-4 bottom-2 text-xs font-bold text-[#4E4760]" aria-hidden>
+                {photoIndex + 1} / {photoCount}
+              </span>
+            )}
           </div>
           {photoCount > 1 && (
             <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="Choose a photo">
@@ -97,7 +106,7 @@ export function ManicureDetailPage() {
                     onClick={() => setPhotoIndex(i)}
                     aria-pressed={i === photoIndex}
                     aria-label={`Show photo ${i + 1}`}
-                    className={`block size-16 overflow-hidden rounded-xl ring-2 transition-shadow sm:size-20 ${i === photoIndex ? 'ring-cherry' : 'ring-transparent hover:ring-line-strong'}`}
+                    className={`block size-16 overflow-hidden bg-white p-1 shadow-[0_4px_10px_-5px_rgb(31_26_46/0.5)] transition-transform sm:size-20 ${i === photoIndex ? '-translate-y-1 -rotate-3 ring-2 ring-cherry' : 'ring-1 ring-ink/15 hover:-translate-y-0.5'}`}
                   >
                     <Thumb id={imgId} />
                   </button>
@@ -108,29 +117,32 @@ export function ManicureDetailPage() {
         </section>
 
         {/* details */}
-        <section className="card min-w-0 space-y-5 p-5 sm:p-6" aria-labelledby="mani-title">
+        <section className="relative min-w-0 space-y-7" aria-labelledby="mani-title">
           <div>
-            <p className="eyebrow flex items-center gap-1.5">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-ink-soft">
               <CalendarHeart size={14} aria-hidden /> {formatDiaryDate(manicure.date)}
             </p>
-            <h1 id="mani-title" className="mt-1 break-words font-serif text-3xl leading-tight text-ink sm:text-4xl">
+            <h1 id="mani-title" className="accent mt-2 break-words text-[2.8rem] leading-[0.9] text-ink sm:text-[4.2rem]">
               {title}
             </h1>
             {wear && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-butter-soft px-3 py-1 text-sm text-ink-soft">
-                <Hourglass size={14} aria-hidden /> {wear}
+              <p className="mt-4 inline-flex -rotate-3 items-center gap-1.5 rounded-full border-2 border-double border-cherry px-3 py-1.5 text-xs font-bold text-cherry">
+                <Hourglass size={13} aria-hidden /> {wear}
               </p>
             )}
           </div>
 
           <div>
-            <h2 className="field-label">Polishes</h2>
+            <h2 className="mb-2 text-xs font-bold text-ink-soft">Polishes</h2>
             {refs.length ? (
-              <ul className="space-y-1.5">
+              <ul className="flex flex-wrap gap-2.5">
                 {refs.map(({ id: pid, polish }) => (
                   <li key={pid}>
                     {polish ? (
-                      <Link to={`/stash/${polish.id}`} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-ballet-soft/60">
+                      <Link
+                        to={`/stash/${polish.id}`}
+                        className="flex items-center gap-2.5 border border-line-strong bg-white py-1.5 pr-3.5 pl-2 shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-0.5 hover:-rotate-1"
+                      >
                         <NailSwatch hex={polish.hex} finish={polish.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} size={26} />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium text-ink">{polish.name}</span>
@@ -138,8 +150,8 @@ export function ManicureDetailPage() {
                         </span>
                       </Link>
                     ) : (
-                      <span className="flex items-center gap-3 px-2 py-1.5 text-sm text-ink-faint">
-                        <span className="size-[26px] shrink-0 rounded-full border-2 border-dashed border-line-strong" aria-hidden />
+                      <span className="flex items-center gap-2.5 border border-dashed border-ink/50 py-1.5 pr-3.5 pl-2 text-sm text-ink-soft">
+                        <span className="h-[26px] w-[18px] shrink-0 rounded-t-full border-2 border-dashed border-ink/40" aria-hidden />
                         A polish that has since been deleted
                       </span>
                     )}
@@ -152,26 +164,26 @@ export function ManicureDetailPage() {
           </div>
 
           {(manicure.baseCoat || manicure.topCoat) && (
-            <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div className="min-w-0 rounded-xl bg-cream px-3 py-2 ring-1 ring-line">
-                <dt className="text-xs text-ink-faint">Base coat</dt>
-                <dd className="break-words text-ink">{manicure.baseCoat || '—'}</dd>
+            <dl className="grid grid-cols-2 gap-6">
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-ink-soft">Base coat</dt>
+                <dd className="mt-1 break-words text-base font-semibold text-ink">{manicure.baseCoat || '—'}</dd>
               </div>
-              <div className="min-w-0 rounded-xl bg-cream px-3 py-2 ring-1 ring-line">
-                <dt className="text-xs text-ink-faint">Top coat</dt>
-                <dd className="break-words text-ink">{manicure.topCoat || '—'}</dd>
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-ink-soft">Top coat</dt>
+                <dd className="mt-1 break-words text-base font-semibold text-ink">{manicure.topCoat || '—'}</dd>
               </div>
             </dl>
           )}
 
           {manicure.notes && (
             <div>
-              <h2 className="field-label">Notes</h2>
-              <p className="whitespace-pre-wrap break-words rounded-xl bg-butter-soft/50 px-3 py-2.5 font-serif text-[0.95rem] italic leading-relaxed text-ink-soft">{manicure.notes}</p>
+              <h2 className="mb-1 text-xs font-bold text-ink-soft">Notes</h2>
+              <p className="accent relative rotate-[-0.6deg] whitespace-pre-wrap break-words bg-butter px-5 py-4 text-[1.15rem] leading-[1.15] text-[#1F1A2E] shadow-[0_8px_16px_-10px_rgb(31_26_46/0.5)]">{manicure.notes}</p>
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+          <div className="flex flex-wrap gap-3 pt-2">
             <Button variant="secondary" onClick={() => setEditing(true)}>
               <Pencil size={16} /> Edit
             </Button>

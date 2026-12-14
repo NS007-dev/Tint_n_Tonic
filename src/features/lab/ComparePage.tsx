@@ -37,13 +37,13 @@ function Column({
   const { resolved, result } = useResolvedLayers(combination.layers, topCoat)
 
   return (
-    <article className="card flex flex-col p-5" aria-label={`Combination ${letter}: ${combination.name}`}>
+    <article className="card flex flex-col p-5 shadow-[var(--shadow-soft)]" aria-label={`Combination ${letter}: ${combination.name}`}>
       <div className="flex items-center gap-2">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cherry font-serif text-sm text-cream">{letter}</span>
+        <span className="display flex size-9 shrink-0 items-center justify-center rounded-lg bg-pistachio text-[1.6rem] text-[#1F1A2E]">{letter}</span>
         <label htmlFor={`${ids}-pick`} className="sr-only">
           Combination {letter}
         </label>
-        <select id={`${ids}-pick`} className="field h-9 min-w-0 flex-1 cursor-pointer rounded-full py-0 text-sm" value={combination.id} onChange={(e) => onChange(e.target.value)}>
+        <select id={`${ids}-pick`} className="field h-9 min-w-0 flex-1 cursor-pointer py-0 text-sm" value={combination.id} onChange={(e) => onChange(e.target.value)}>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
@@ -61,27 +61,27 @@ function Column({
         <NailCanvas layers={resolved} topCoat={topCoat} label={`Preview of ${combination.name}`} />
       </div>
 
-      <h2 className="text-center text-2xl leading-tight text-ink">{combination.name}</h2>
+      <h2 className="text-center text-[2rem] leading-none text-ink">{combination.name}</h2>
       <p className="mt-1 text-center text-xs text-ink-faint">
         {TOP_COAT_LABELS[topCoat]} · {combination.layers.length} layer{combination.layers.length === 1 ? '' : 's'}
       </p>
       <p className="mt-3 flex items-center justify-center gap-2 text-sm text-ink-soft">
-        <span className="size-4 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: result }} aria-hidden />
+        <span className="size-4 rounded-lg border border-line-strong" style={{ background: result }} aria-hidden />
         Approx. <span className="font-mono text-xs">{result}</span>
       </p>
-      {combination.notes && <p className="mt-3 text-center font-serif text-sm text-ink-soft italic">“{combination.notes}”</p>}
+      {combination.notes && <p className="mt-3 text-center text-sm text-ink-soft">“{combination.notes}”</p>}
 
-      <ol className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm" aria-label={`Layers of ${combination.name}`}>
+      <ol className="mt-4 space-y-1.5 border-t border-line-strong pt-4 text-sm" aria-label={`Layers of ${combination.name}`}>
         {resolved.map((r) => (
           <li key={r.index} className={`flex items-center gap-2.5 ${r.layer.visible ? '' : 'opacity-55'}`}>
             <span className="w-4 text-right text-xs text-ink-faint tabular-nums">{r.index + 1}</span>
             {r.polish ? (
               <NailSwatch hex={r.polish.hex} finish={r.finish} opacity={r.polish.opacity} secondaryHex={r.polish.secondaryHex} size={14} />
             ) : (
-              <span className="h-5 w-3.5 rounded-full border border-dashed border-[#d9a3ad]" aria-hidden />
+              <span className="h-5 w-3.5 rounded-full border border-dashed border-danger/60" aria-hidden />
             )}
             <span className="min-w-0 flex-1 truncate">
-              {r.polish ? r.polish.name : <span className="text-[#9e2c3a]">Missing polish</span>}
+              {r.polish ? r.polish.name : <span className="text-danger">Missing polish</span>}
               <span className="text-ink-faint">
                 {' '}
                 · {FINISH_LABELS[r.finish]} · {r.layer.coats}× · {Math.round(r.layer.opacity * 100)}%
@@ -91,7 +91,7 @@ function Column({
           </li>
         ))}
       </ol>
-      <Link to={`/lab/${combination.id}`} className="mt-auto pt-5 text-center text-sm text-cherry hover:underline hover:underline-offset-4">
+      <Link to={`/lab/${combination.id}`} className="text-link mt-auto pt-5 text-center text-sm">
         Open in the Lab
       </Link>
     </article>
@@ -127,11 +127,11 @@ export function ComparePage() {
   if (status === 'ready' && combinations.length < 2) {
     return (
       <div className="space-y-6">
-        <Link to="/lab" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-cherry">
+        <Link to="/lab" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft size={16} /> Layering Lab
         </Link>
-        <div className="card">
-          <EmptyState title="Save two combinations to compare" action={<Link to="/lab" className="text-cherry underline underline-offset-4">Open the Lab</Link>}>
+        <div className="rounded-2xl border border-dashed border-ink/50 bg-paper">
+          <EmptyState title="Save two combinations to compare" action={<Link to="/lab" className="text-link">Open the Lab</Link>}>
             {combinations.length === 1 ? 'You have one saved combination. Save another to see them side by side.' : 'Build and save a few layering recipes first.'}
           </EmptyState>
         </div>
@@ -141,7 +141,7 @@ export function ComparePage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/lab" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-cherry">
+      <Link to="/lab" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft size={16} /> Layering Lab
       </Link>
       <PageHeader eyebrow="Side by side" title="Compare combinations" subtitle="Previews are visual approximations. Use them to judge direction and contrast, not exact colour." />
@@ -162,7 +162,7 @@ export function ComparePage() {
 
       <div className="flex flex-wrap items-center gap-3">
         {differences.map((d) => (
-          <p key={d.label} className="rounded-full bg-paper px-4 py-2 text-sm text-ink-soft ring-1 ring-line">
+          <p key={d.label} className="rounded-lg border border-line-strong bg-paper px-3 py-1.5 text-sm text-ink-soft">
             <span className="font-medium text-ink">{d.label}:</span> {describeDistance(d.dE)} overall colour (ΔE {d.dE.toFixed(1)})
           </p>
         ))}

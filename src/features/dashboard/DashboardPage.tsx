@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Camera, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { useStudioData } from '../../data/StudioDataProvider'
+import { FINISH_LABELS } from '../../data/types'
 import { usePreferences } from '../../lib/preferences'
 import { greeting, relativeDays } from '../../lib/format'
-import { NailSwatch } from '../../components/NailSwatch'
+import { PolishBottle } from '../../components/PolishBottle'
+import { HandIllustration } from '../../components/HandIllustration'
 import { EmptyState } from '../../components/EmptyState'
 import { Button } from '../../components/Button'
 import { usePolishEditor } from '../stash/PolishEditorProvider'
@@ -13,18 +15,34 @@ import { FeaturedPalette } from './FeaturedPalette'
 import { CombinationLinkList } from '../lab/CombinationLinkList'
 import { ManicureLinkList } from '../diary/ManicureLinkList'
 
-function SectionTitle({ title, to, linkLabel }: { title: string; to?: string; linkLabel?: string }) {
+/** Numbered section title, like a contents line in a small magazine. */
+function Kicker({ n, title, to, linkLabel }: { n: string; title: string; to?: string; linkLabel?: string }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-3">
-      <h2 className="text-2xl text-ink">{title}</h2>
+    <div className="mb-5 flex items-end justify-between gap-3 border-b border-line-strong pb-2">
+      <h2 className="flex items-baseline gap-3 text-[2rem] leading-none text-ink sm:text-[2.4rem]">
+        <span className="text-xs font-bold font-normal text-ink-faint">{n}</span>
+        {title}
+      </h2>
       {to && (
-        <Link to={to} className="inline-flex items-center gap-1 text-sm text-cherry hover:underline hover:underline-offset-4">
-          {linkLabel} <ArrowRight size={14} />
+        <Link to={to} className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ink">
+          <span className="underline decoration-[var(--sec)] decoration-2 underline-offset-4 group-hover:decoration-ink">{linkLabel}</span>
+          <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       )}
     </div>
   )
 }
+
+/** ISO week number, used as the "issue" on the cover. */
+function weekOfYear(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  const day = t.getUTCDay() || 7
+  t.setUTCDate(t.getUTCDate() + 4 - day)
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1))
+  return Math.ceil(((t.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 export function DashboardPage() {
   const { polishes, combinations, manicures, status } = useStudioData()
@@ -38,148 +56,170 @@ export function DashboardPage() {
   const pool = prefs.showDemo ? polishes : own
   const recent = useMemo(() => [...pool].sort((a, b) => b.createdAt - a.createdAt).slice(0, 8), [pool])
   const favourites = pool.filter((p) => p.favourite)
-  const fan = (favourites.length >= 3 ? favourites : recent).slice(0, 5)
+  const star = favourites[0] ?? recent[0]
+  const handNails = (favourites.length >= 3 ? favourites : recent).slice(0, 5).map((p) => p.hex)
   const finishesOwned = new Set(own.map((p) => p.finish)).size
   const demoCount = polishes.length - own.length
   const favCombos = combinations.filter((c) => c.favourite).slice(0, 4)
   const recentManis = manicures.slice(0, 3)
+  const today = new Date()
 
   return (
-    <div className="space-y-10">
-      {/* Hero */}
-      <section className="grid gap-5 lg:grid-cols-12">
-        <div className="card relative overflow-hidden p-6 sm:p-8 lg:col-span-8">
-          <div className="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-ballet/40 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-butter/50 blur-3xl" aria-hidden />
-          <div className="relative grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <p className="eyebrow">{greeting()} · your little studio</p>
-              <h1 className="mt-3 text-[2.6rem] leading-[1.02] text-ink sm:text-6xl">
-                Every shade you love, <span className="text-cherry italic">in one</span> <span className="scribble">pretty place</span>.
-              </h1>
+    <div className="space-y-16 sm:space-y-20">
+      {/* ── The cover ─────────────────────────────────────────── */}
+      <section className="grid gap-8 lg:grid-cols-12 lg:gap-6" aria-label="Cover">
+        <div className="lg:col-span-7">
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line-strong pb-2 text-xs font-bold text-ink-soft">
+            <span>Issue Nº {weekOfYear(today)}</span>
+            <span>{today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            <span className="accent ml-auto text-[1rem] font-normal text-cherry">{greeting()}</span>
+          </p>
 
-              <dl className="mt-7 grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-4">
-                <div>
-                  <dt className="eyebrow">Polishes owned</dt>
-                  <dd className="font-serif text-4xl text-ink tabular-nums" data-testid="owned-count">
-                    {status === 'loading' ? '–' : own.length}
-                  </dd>
-                  {demoCount > 0 && prefs.showDemo && <dd className="text-xs text-ink-faint">+ {demoCount} sample shades</dd>}
-                </div>
-                <div>
-                  <dt className="eyebrow">Favourites</dt>
-                  <dd className="font-serif text-4xl text-ink tabular-nums">{favourites.length}</dd>
-                </div>
-                <div>
-                  <dt className="eyebrow">Finishes owned</dt>
-                  <dd className="font-serif text-4xl text-ink tabular-nums">{finishesOwned}</dd>
-                </div>
-              </dl>
-            </div>
+          <h1 className="display mt-6 text-[3.9rem] text-ink sm:text-[5.6rem] xl:text-[6.6rem]">
+            <span className="text-cherry tabular-nums" data-testid="owned-count">
+              {status === 'loading' ? '–' : own.length}
+            </span>{' '}
+            {own.length === 1 ? 'bottle' : 'bottles'}
+            <span className="accent mt-1 block text-[0.52em] text-cherry">in the drawer.</span>
+          </h1>
 
-            {fan.length > 0 && (
-              <div className="hidden h-48 w-56 items-end justify-center sm:flex" aria-hidden>
-                {fan.map((p, i) => {
-                  const mid = (fan.length - 1) / 2
-                  return (
-                    <div
-                      key={p.id}
-                      className="-mx-2.5 origin-bottom transition-transform duration-500 hover:-translate-y-2"
-                      style={{ transform: `rotate(${(i - mid) * 11}deg) translateY(${Math.abs(i - mid) * 8}px)` }}
-                    >
-                      <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={54} />
-                    </div>
-                  )
-                })}
-              </div>
-            )}
+          <p className="mt-7 max-w-xl text-xs font-semibold leading-[1.9] text-ink-soft">
+            <span className="mr-2 bg-ink px-1.5 py-0.5 text-cream">Contents</span>
+            {plural(favourites.length, 'favourite')}, {plural(finishesOwned, 'finish', 'finishes')}, {plural(combinations.length, 'layering recipe')} and{' '}
+            {plural(manicures.length, 'manicure')} in the diary.
+          </p>
+          {demoCount > 0 && prefs.showDemo && <p className="mt-1 text-xs font-semibold text-ink-faint">+ {demoCount} sample shades</p>}
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button size="lg" onClick={openNew}>
+              <Plus size={18} /> Add a polish
+            </Button>
+            <Link
+              to="/stash"
+              className="inline-flex h-12 items-center gap-2 rounded-lg border border-line-strong bg-paper px-5 font-semibold shadow-[var(--shadow-soft)] transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-[var(--shadow-lift)]"
+            >
+              Open My Stash <ArrowRight size={17} />
+            </Link>
           </div>
         </div>
 
-        {/* Try-On quick access */}
-        <Link
-          to={tryOn.to}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-cherry p-6 text-cream shadow-[var(--shadow-lift)] sm:p-7 lg:col-span-4"
-        >
-          <div className="pointer-events-none absolute -right-8 -bottom-10 opacity-90" aria-hidden>
-            <div className="flex rotate-[-18deg] items-end gap-1">
-              {['#EBC4D2', '#F5E4A9', '#D9CBE9', '#F3C7B5'].map((c, i) => (
-                <NailSwatch key={c} hex={c} finish={i % 2 ? 'pearl' : 'creme'} size={40 + i * 4} />
-              ))}
-            </div>
-          </div>
-          <div className="relative">
-            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-cream/15 ring-1 ring-cream/25">
-              <Camera size={20} />
-            </span>
-            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-ballet uppercase">Signature feature</p>
-            <h2 className="mt-1 text-3xl leading-tight">Try-On Studio</h2>
-            <p className="mt-2 max-w-[16rem] text-sm text-cream/80">Preview shades from your stash on your own nails through your camera, processed on your device.</p>
-          </div>
-          <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-medium">
-            {tryOn.ready ? 'Open the studio' : 'See what’s coming'}
-            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            {!tryOn.ready && <span className="rounded-full bg-cream/15 px-2 py-0.5 text-[0.68rem] tracking-wide uppercase">In progress</span>}
-          </span>
-        </Link>
-      </section>
-
-      {/* Recently added + palette */}
-      <section className="grid gap-5 lg:grid-cols-12">
-        <div className="card p-5 sm:p-6 lg:col-span-7">
-          <SectionTitle title="Recently added" to="/stash" linkLabel="Open stash" />
-          {status === 'loading' ? (
-            <div className="flex gap-3">
-              {Array.from({ length: 5 }, (_, i) => (
-                <div key={i} className="skeleton h-32 w-20" />
-              ))}
-            </div>
-          ) : recent.length ? (
-            <ul className="-mx-2 flex snap-x gap-1 overflow-x-auto px-2 pb-2">
-              {recent.map((p) => (
-                <li key={p.id} className="snap-start">
-                  <Link to={`/stash/${p.id}`} className="group flex w-24 flex-col items-center rounded-2xl px-1 pt-2 pb-1 text-center transition-colors hover:bg-cream">
-                    <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:-rotate-3">
-                      <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={40} />
-                    </span>
-                    <span className="mt-2 line-clamp-2 text-[0.8rem] leading-tight text-ink">{p.name}</span>
-                    <span className="mt-0.5 text-[0.68rem] text-ink-faint">{p.isDemo ? 'Sample' : relativeDays(p.createdAt)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              compact
-              title="No polishes yet"
-              action={
-                <Button size="sm" onClick={openNew}>
-                  <Plus size={15} /> Add a polish
-                </Button>
-              }
+        {/* cover star: the polish colour is the picture */}
+        <div className="lg:col-span-5">
+          {star ? (
+            <Link
+              to={`/stash/${star.id}`}
+              className="group relative flex h-full min-h-[22rem] items-end justify-center overflow-hidden rounded-2xl border border-line-strong"
+              style={{ background: star.hex }}
             >
-              Your newest bottles will line up here.
-            </EmptyState>
+              <span className="absolute top-3 left-3 z-10 bg-paper px-2 py-1 text-xs font-bold text-ink ring-1 ring-ink">
+                {star.favourite ? 'Cover star · a favourite' : 'Cover star · newest'}
+              </span>
+              {/* spotlight disc so the bottle reads against its own colour */}
+              <span className="absolute top-12 right-[-3rem] size-72 rounded-full border border-line-strong bg-cream sm:right-[-2rem]" aria-hidden />
+              <span className="absolute top-20 right-10 rotate-[8deg] transition-transform duration-500 ease-[var(--ease-pop)] group-hover:rotate-[-2deg] sm:right-16">
+                <PolishBottle hex={star.hex} finish={star.finish} opacity={star.opacity} secondaryHex={star.secondaryHex} height={200} />
+              </span>
+              <span className="relative z-10 m-4 mr-auto max-w-[70%] -rotate-2 border border-line-strong bg-paper px-4 py-3 shadow-[var(--shadow-soft)]">
+                <span className="display block text-[2.2rem] text-ink">{star.name}</span>
+                <span className="mt-1 block text-sm text-ink-soft">{star.brand || 'Unknown brand'}</span>
+                <span className="mono mt-2 block text-[0.62rem] text-ink-soft">
+                  {star.hex} · {FINISH_LABELS[star.finish]}
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <div className="flex h-full min-h-[22rem] items-center justify-center rounded-2xl border border-dashed border-ink/50">
+              <EmptyState compact title="No cover star yet">
+                Add a polish and it gets the cover.
+              </EmptyState>
+            </div>
           )}
         </div>
+      </section>
+
+      {/* ── The shelf ─────────────────────────────────────────── */}
+      <section>
+        <Kicker n="01" title="Recently added" to="/stash" linkLabel="Open stash" />
+        {status === 'loading' ? (
+          <div className="flex gap-4">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="skeleton h-36 w-20" />
+            ))}
+          </div>
+        ) : recent.length ? (
+          <ul className="-mx-4 flex snap-x items-start overflow-x-auto px-4 pt-3 sm:mx-0 sm:px-0">
+            {recent.map((p, i) => (
+              <li key={p.id} className="snap-start">
+                <Link to={`/stash/${p.id}`} className="group flex w-[7rem] flex-col items-center text-center">
+                  <span className="flex h-[7.25rem] items-end transition-transform duration-300 ease-[var(--ease-pop)] group-hover:-translate-y-2 group-hover:-rotate-6">
+                    <PolishBottle hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} height={i % 3 === 0 ? 112 : 96} />
+                  </span>
+                  {/* the shelf plank */}
+                  <span className="mt-0 block h-[5px] w-full bg-ink" aria-hidden />
+                  <span className="mt-2 line-clamp-2 px-1 text-[0.85rem] leading-tight font-semibold text-ink">{p.name}</span>
+                  <span className="mt-1 text-xs font-semibold text-ink-faint">{p.isDemo ? 'Sample' : relativeDays(p.createdAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            compact
+            title="No polishes yet"
+            action={
+              <Button size="sm" onClick={openNew}>
+                <Plus size={15} /> Add a polish
+              </Button>
+            }
+          >
+            Your newest bottles will line up here.
+          </EmptyState>
+        )}
+      </section>
+
+      {/* ── Vanity invitation + palette ───────────────────────── */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Link
+          to={tryOn.to}
+          className="group relative flex items-center overflow-hidden rounded-2xl border border-line-strong bg-[radial-gradient(ellipse_at_30%_20%,#6b2f4a,#2a1520_70%)] text-[#FFF3EA] lg:col-span-7"
+        >
+          <span className="vanity-bulbs absolute inset-x-2 top-0 h-10" aria-hidden />
+          <span className="vanity-bulbs absolute inset-x-2 bottom-0 h-10" aria-hidden />
+          <div className="relative grid w-full items-center gap-4 px-6 py-12 sm:grid-cols-[1fr_auto] sm:px-9">
+            <div>
+              <p className="text-xs font-bold text-[#FFE27A]">02 · Signature feature</p>
+              <h2 className="display mt-3 text-[3.4rem] text-[#F8F1E6] sm:text-[4.4rem]">Try-On Studio</h2>
+              <p className="mt-3 max-w-sm text-[0.95rem] leading-snug text-[#CFC5D8]">
+                Preview shades from your stash on your own nails through your camera, processed on your device.
+              </p>
+              <span className="mt-6 inline-flex items-center gap-2 border-b-2 border-[#FFE27A] pb-0.5 font-semibold">
+                {tryOn.ready ? 'Step into the vanity' : 'See what’s coming'}
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+            <div className="hidden justify-self-center transition-transform duration-500 ease-[var(--ease-pop)] group-hover:-rotate-3 sm:block">
+              <HandIllustration nails={handNails.length ? handNails : ['#D81E3A']} width={170} />
+            </div>
+          </div>
+        </Link>
 
         <div className="lg:col-span-5">
           <FeaturedPalette pool={pool} />
         </div>
       </section>
 
-      {/* Combos + manicures */}
-      <section className="grid gap-5 lg:grid-cols-2">
-        <div className="card p-5 sm:p-6">
-          <SectionTitle title="Favourite combinations" to={lab.ready ? lab.to : undefined} linkLabel="Layering Lab" />
+      {/* ── Recipes + diary ───────────────────────────────────── */}
+      <section className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-7">
+          <Kicker n="03" title="Favourite combinations" to={lab.ready ? lab.to : undefined} linkLabel="Layering Lab" />
           {favCombos.length ? (
             <CombinationLinkList combinations={favCombos} />
           ) : combinations.length ? (
-            <EmptyState compact title="No favourites pinned" tones={['#873D52', '#EBC4D2', '#F5E4A9']}>
+            <EmptyState compact title="No favourites pinned" tones={['#BFE3A5', '#FFB3CB', '#FFE27A']}>
               You have {combinations.length} saved combination{combinations.length === 1 ? '' : 's'}. Tap the heart on one in the Lab to pin it here.
             </EmptyState>
           ) : (
-            <EmptyState compact title="No saved combinations yet" tones={['#873D52', '#EBC4D2', '#F5E4A9']}>
+            <EmptyState compact title="No saved combinations yet" tones={['#BFE3A5', '#FFB3CB', '#FFE27A']}>
               {lab.ready
                 ? 'Save a layering recipe in Layering Lab and favourite it to pin it here.'
                 : 'Layering recipes you save and favourite will be pinned here once Layering Lab opens.'}
@@ -187,18 +227,18 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="card p-5 sm:p-6">
-          <SectionTitle title="Recent manicures" to={diary.ready ? diary.to : undefined} linkLabel="Mani Diary" />
+        <div className="lg:col-span-5">
+          <Kicker n="04" title="Recent manicures" to={diary.ready ? diary.to : undefined} linkLabel="Mani Diary" />
           {recentManis.length ? (
             <ManicureLinkList manicures={recentManis} />
           ) : (
             <EmptyState
               compact
               title="Your diary is blank"
-              tones={['#F3C7B5', '#D9CBE9', '#F3C7B5']}
+              tones={['#FFB48F', '#FFE27A', '#C9B6F2']}
               action={
                 diary.ready ? (
-                  <Link to="/diary?new=1" className="text-sm text-cherry underline underline-offset-4">
+                  <Link to="/diary?new=1" className="font-semibold text-ink underline decoration-[#FFE27A] decoration-[3px] underline-offset-4">
                     Log a manicure
                   </Link>
                 ) : undefined
@@ -214,3 +254,4 @@ export function DashboardPage() {
     </div>
   )
 }
+

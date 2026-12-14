@@ -127,7 +127,7 @@ The camera only works in a secure context. `localhost` counts, so it works on yo
 - **IndexedDB** (through `idb`) and localStorage for storage
 - **MediaPipe Tasks Vision** (Hand Landmarker) and the **Canvas 2D API** for Try-On and the layering previews
 - **fflate** for ZIP backups
-- **lucide-react** for icons; Fraunces and DM Sans fonts, self-hosted via Fontsource
+- **lucide-react** for icons; Nunito, Bricolage Grotesque, Fraunces and Martian Mono fonts, self-hosted via Fontsource
 - **Vitest**, **Testing Library**, **jsdom** and **fake-indexeddb** for tests
 
 There is no backend.
@@ -203,4 +203,4 @@ Nothing is sent anywhere, which also means clearing your browser's site data del
 
 Tint&Tonic is released under the [MIT licence](LICENSE).
 
-It uses MediaPipe Tasks Vision and the MediaPipe Hand Landmarker model by Google (both Apache-2.0), and the Fraunces and DM Sans fonts (SIL Open Font License). Details, sources and checksums are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The brands in the sample shades are fictional.
+It uses MediaPipe Tasks Vision and the MediaPipe Hand Landmarker model by Google (both Apache-2.0), and the Nunito, Bricolage Grotesque, Fraunces and Martian Mono fonts (SIL Open Font License). Details, sources and checksums are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The brands in the sample shades are fictional.

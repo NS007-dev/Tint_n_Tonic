@@ -11,10 +11,13 @@ import { PaletteExplorer } from './PaletteExplorer'
 import { useUrlState } from './useUrlState'
 
 const TOOLS = [
-  { id: 'dupes', label: 'Dupe finder' },
-  { id: 'skittles', label: 'Skittles & random' },
-  { id: 'palettes', label: 'Palettes & moods' },
+  { id: 'dupes', label: 'Dupe finder', tone: '#FFB3CB', tilt: -1.5 },
+  { id: 'skittles', label: 'Skittles & random', tone: '#FFE27A', tilt: 1 },
+  { id: 'palettes', label: 'Palettes & moods', tone: '#BFE3A5', tilt: -0.5 },
 ] as const
+
+/** "Colour" with every letter dipped in a different bottle. */
+const LETTER_TONES = ['#D81E3A', '#7A5BD6', '#E0703B', '#2F8A5B', '#3A78C9', '#C2408A']
 type ToolId = (typeof TOOLS)[number]['id']
 
 /** /playground — discovery tools that start from a colour, a mood or chance and end at bottles you own. */
@@ -33,13 +36,18 @@ export function PlaygroundPage() {
         eyebrow="Rediscover your stash"
         title={
           <>
-            Colour <span className="scribble italic">Playground</span>
+            {'Colour'.split('').map((ch, i) => (
+              <span key={i} style={{ color: LETTER_TONES[i] }}>
+                {ch}
+              </span>
+            ))}{' '}
+            Playground
           </>
         }
         subtitle="Find dupes, roll a skittle mani or borrow a mood. Colour matches are approximate: a bottle's colour on screen isn't exactly its colour on a nail."
       />
 
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-cream p-1 ring-1 ring-line sm:inline-flex sm:rounded-full" role="tablist" aria-label="Playground tools">
+      <div className="grid grid-cols-3 gap-2.5 sm:inline-grid sm:gap-4" role="tablist" aria-label="Playground tools">
         {TOOLS.map((t) => (
           <button
             key={t.id}
@@ -47,7 +55,10 @@ export function PlaygroundPage() {
             role="tab"
             aria-selected={tool === t.id}
             onClick={() => set({ tool: t.id })}
-            className={`min-w-0 rounded-xl px-2 py-2 text-xs leading-tight transition-colors sm:rounded-full sm:px-4 sm:text-sm sm:whitespace-nowrap ${tool === t.id ? 'bg-paper font-medium text-ink shadow-[var(--shadow-soft)]' : 'text-ink-soft hover:text-ink'}`}
+            className={`min-w-0 rounded-2xl border border-line-strong px-2 py-2.5 text-[0.95rem] leading-[1.05] font-bold text-[#1F1A2E] transition-[transform,box-shadow] duration-200 [font-stretch:80%] sm:px-5 sm:py-3 sm:text-[1.3rem] sm:whitespace-nowrap ${
+              tool === t.id ? 'translate-y-px shadow-[var(--shadow-soft)]' : 'shadow-[var(--shadow-soft)] hover:-translate-y-0.5'
+            }`}
+            style={{ background: t.tone, rotate: tool === t.id ? '0deg' : `${t.tilt}deg` }}
           >
             {t.label}
           </button>
@@ -55,14 +66,14 @@ export function PlaygroundPage() {
       </div>
 
       {status === 'loading' ? (
-        <div className="skeleton h-72 rounded-3xl" aria-busy="true" aria-label="Loading your stash" />
+        <div className="skeleton h-72" aria-busy="true" aria-label="Loading your stash" />
       ) : pool.length === 0 ? (
-        <div className="card">
+        <div className="rounded-2xl border border-dashed border-ink/50 bg-paper">
           <EmptyState
             title="Your playground needs some polish"
-            tones={['#F2CFD7', '#D9CBE9', '#F5E4A9']}
+            tones={['#FFB3CB', '#C9B6F2', '#FFE27A']}
             action={
-              <Link to="/stash" className="text-cherry underline underline-offset-4">
+              <Link to="/stash" className="text-link">
                 Add polishes to My Stash
               </Link>
             }

@@ -99,10 +99,10 @@ export function TryOnPage() {
         subtitle="Preview polishes and Lab combinations on your own nails, live through your camera or on a photo."
       />
 
-      <p className="flex gap-2.5 rounded-2xl bg-lilac-soft/60 px-4 py-3 text-sm leading-relaxed text-ink-soft ring-1 ring-lilac" data-testid="estimate-notice">
-        <Info size={17} className="mt-0.5 shrink-0 text-cherry-soft" />
+      <p className="flex gap-2.5 rounded-2xl border border-dashed border-butter/70 px-4 py-3 text-sm leading-relaxed text-ink-soft" data-testid="estimate-notice">
+        <Info size={17} className="mt-0.5 shrink-0 text-butter" />
         <span>
-          <strong className="font-medium text-ink">Nail areas are estimated, not detected.</strong> Hand tracking finds your finger joints, not the edges of your nails, so each nail is
+          <strong className="font-semibold text-ink">Nail areas are estimated, not detected.</strong> Hand tracking finds your finger joints, not the edges of your nails, so each nail is
           placed from finger geometry and kept a little small to avoid painting skin. Fine-tune it in <em>Fit</em>, or freeze a frame and adjust each nail by hand. Colours are a
           visual approximation.
         </span>
@@ -127,7 +127,7 @@ export function TryOnPage() {
 
           {!editor && (
             <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-              <ImageUp size={22} className="shrink-0 text-cherry-soft" />
+              <ImageUp size={22} className="shrink-0 text-butter" />
               <p className="flex-1 text-sm text-ink-soft">
                 <strong className="font-medium text-ink">No camera, or prefer a photo?</strong> Use a picture of the back of your hand. Nails are estimated if possible, and you can always
                 place them yourself.
@@ -142,7 +142,7 @@ export function TryOnPage() {
         </section>
 
         <aside className="card min-w-0 space-y-4 p-5 lg:sticky lg:top-24">
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1 ring-1 ring-line" role="tablist" aria-label="Try-On panel">
+          <div className="grid grid-cols-2 gap-0 overflow-hidden rounded-lg border border-ink/40" role="tablist" aria-label="Try-On panel">
             {(['look', 'fit'] as const).map((p) => (
               <button
                 key={p}
@@ -150,7 +150,7 @@ export function TryOnPage() {
                 role="tab"
                 aria-selected={panel === p}
                 onClick={() => setPanel(p)}
-                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${panel === p ? 'bg-paper font-medium text-ink shadow-[var(--shadow-soft)]' : 'text-ink-soft hover:text-ink'}`}
+                className={`px-3 py-2 text-sm font-semibold transition-colors ${panel === p ? 'bg-butter text-[#1F1A2E]' : 'text-ink-soft hover:bg-ink/5 hover:text-ink'}`}
               >
                 {p === 'look' ? 'Look' : 'Fit'}
               </button>
@@ -160,7 +160,7 @@ export function TryOnPage() {
             <>
               {label && (
                 <p className="text-sm text-ink-soft">
-                  Trying on <span className="font-serif text-base text-ink">{label}</span>
+                  Trying on <span className="display block pt-1 text-[2rem] text-ink">{label}</span>
                 </p>
               )}
               <LookPicker choice={choice} onChange={setChoice} intensity={intensity} onIntensity={setIntensity} />

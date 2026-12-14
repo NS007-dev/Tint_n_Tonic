@@ -157,7 +157,7 @@ export function NailEditor({ input, look, strength, shape, showPolish, onSaveCal
     <div className="space-y-4" data-testid="nail-editor">
       {input.note && <p className="rounded-xl bg-butter-soft/70 px-3 py-2 text-sm text-ink-soft ring-1 ring-butter">{input.note}</p>}
 
-      <div className="relative mx-auto w-full overflow-hidden rounded-2xl bg-ink/90 ring-1 ring-line" style={{ aspectRatio: `${W} / ${H}`, maxHeight: '70vh', maxWidth: `calc(70vh * ${W / H})` }}>
+      <div className="relative mx-auto w-full overflow-hidden rounded-2xl bg-[#0D0A12] ring-1 ring-[#3a3247]" style={{ aspectRatio: `${W} / ${H}`, maxHeight: '70vh', maxWidth: `calc(70vh * ${W / H})` }}>
         <canvas ref={canvasRef} width={W} height={H} className="absolute inset-0 h-full w-full" role="img" aria-label="Your hand with polish on the adjusted nails" />
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full touch-none select-none" onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag} aria-hidden>
           <g ref={groupRef} transform={mirror ? `translate(${W} 0) scale(-1 1)` : undefined}>
@@ -175,8 +175,8 @@ export function NailEditor({ input, look, strength, shape, showPolish, onSaveCal
                         cx={r.cx + ux * (r.length / 2 + pad)}
                         cy={r.cy + uy * (r.length / 2 + pad)}
                         r={pad}
-                        fill="#873D52"
-                        stroke="#FFF8EE"
+                        fill="#D81E3A"
+                        stroke="#FFFCF5"
                         strokeWidth={pad * 0.25}
                         className="cursor-grab"
                         onPointerDown={(e) => beginDrag(e, f, 'tip')}
@@ -185,8 +185,8 @@ export function NailEditor({ input, look, strength, shape, showPolish, onSaveCal
                         cx={r.cx - uy * (r.width / 2 + pad)}
                         cy={r.cy + ux * (r.width / 2 + pad)}
                         r={pad * 0.8}
-                        fill="#FFF8EE"
-                        stroke="#873D52"
+                        fill="#FFFCF5"
+                        stroke="#D81E3A"
                         strokeWidth={pad * 0.25}
                         className="cursor-ew-resize"
                         onPointerDown={(e) => beginDrag(e, f, 'side')}
@@ -211,7 +211,7 @@ export function NailEditor({ input, look, strength, shape, showPolish, onSaveCal
             role="tab"
             aria-selected={selected === f}
             onClick={() => setSelected(f)}
-            className={`chip px-3 py-1 text-xs ${selected === f ? 'border-cherry bg-cherry text-cream hover:text-cream' : ''} ${regions[f] ? '' : 'border-dashed'}`}
+            className={`chip px-3 py-1 text-xs ${selected === f ? 'border-butter bg-butter text-[#1F1A2E] hover:text-[#1F1A2E]' : ''} ${regions[f] ? '' : 'border-dashed'}`}
           >
             {FINGER_LABELS[f]}
             {!regions[f] && ' (off)'}
@@ -219,7 +219,7 @@ export function NailEditor({ input, look, strength, shape, showPolish, onSaveCal
         ))}
       </div>
 
-      <div className="rounded-2xl bg-paper p-4 ring-1 ring-line" role="tabpanel" aria-label={`${FINGER_LABELS[selected]} nail`}>
+      <div className="rounded-2xl border border-ink/30 bg-paper p-4" role="tabpanel" aria-label={`${FINGER_LABELS[selected]} nail`}>
         {sel ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <Slider id={`${ids}-w`} label="Width" value={Math.round(sel.width)} min={3} max={sizeMax} onChange={(v) => update(selected, { width: v })} suffix="px" />
@@ -307,7 +307,7 @@ function Slider({ id, label, value, min, max, onChange, suffix }: { id: string; 
 
 function IconNudge({ label, onClick, icon }: { label: string; onClick: () => void; icon: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong bg-white/80 text-ink-soft hover:border-cherry-soft hover:text-cherry">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="inline-flex size-9 items-center justify-center rounded-lg border border-ink/50 bg-paper/80 text-ink-soft hover:border-cherry-soft hover:text-cherry">
       {icon}
     </button>
   )

@@ -48,7 +48,7 @@ export function ImageColorPicker({ src, onPick, alt }: Props) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-cream ring-1 ring-line">
+    <div className="relative overflow-hidden rounded-2xl bg-cream ring-1 ring-ink/20">
       <canvas
         ref={canvasRef}
         onPointerDown={handlePointer}
@@ -63,7 +63,7 @@ export function ImageColorPicker({ src, onPick, alt }: Props) {
           style={{ left: `${marker.x}%`, top: `${marker.y}%`, background: marker.hex }}
         />
       )}
-      <p className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-paper/90 px-2.5 py-1 text-xs text-ink-soft shadow-sm backdrop-blur">
+      <p className="absolute bottom-2 left-2 inline-flex items-center gap-1.5  rounded-lg border border-line-strong bg-paper px-2 py-1 text-xs font-semibold text-ink">
         <Pipette size={13} /> Tap the polish to sample its colour
       </p>
     </div>

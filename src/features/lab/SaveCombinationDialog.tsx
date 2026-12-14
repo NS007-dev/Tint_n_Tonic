@@ -77,7 +77,7 @@ export function SaveCombinationDialog({ open, editing, initial, saving, error, o
         }}
       >
         {(localError || error) && (
-          <p role="alert" className="rounded-xl bg-[#f8e1e4] px-3 py-2 text-sm text-[#82222f]">
+          <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-deep">
             {localError || error}
           </p>
         )}
@@ -102,7 +102,7 @@ export function SaveCombinationDialog({ open, editing, initial, saving, error, o
         </div>
         <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-soft">
           <input type="checkbox" className="peer sr-only" checked={favourite} onChange={(e) => setFavourite(e.target.checked)} />
-          <span className="inline-flex size-8 items-center justify-center rounded-full ring-1 ring-line-strong peer-checked:bg-ballet-soft peer-checked:text-cherry peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
+          <span className="inline-flex size-8 items-center justify-center rounded-lg border border-line-strong peer-checked:bg-cherry peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
             <Heart size={15} fill={favourite ? 'currentColor' : 'none'} />
           </span>
           Favourite (pinned on your dashboard)

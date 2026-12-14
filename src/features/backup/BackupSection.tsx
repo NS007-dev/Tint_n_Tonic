@@ -56,9 +56,9 @@ export function BackupSection() {
   return (
     <div className="space-y-5">
       {/* status */}
-      <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-butter-soft via-cream to-ballet-soft p-4 ring-1 ring-line">
+      <div className="flex items-center gap-4 rounded-2xl border border-line-strong bg-powder-soft p-4">
         <div className="hidden shrink-0 sm:block" aria-hidden>
-          <NailSwatch hex={lastBackup ? '#873D52' : '#F5E4A9'} finish={lastBackup ? 'jelly' : 'creme'} size={30} tilt={-8} />
+          <NailSwatch hex={lastBackup ? '#3A78C9' : '#FFE27A'} finish={lastBackup ? 'jelly' : 'creme'} size={30} tilt={-8} />
         </div>
         <div className="min-w-0 text-sm" data-testid="backup-status">
           {lastBackup === undefined ? (
@@ -95,11 +95,11 @@ export function BackupSection() {
           {status === 'ready' && ownRecords === 0 && ' You have no records of your own yet, so the backup would be empty.'}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col justify-between gap-3 rounded-2xl bg-paper p-4 ring-1 ring-line">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line-strong bg-paper p-4 shadow-[var(--shadow-soft)]">
             <div>
-              <p className="flex items-center gap-2 font-medium text-ink">
-                <FileArchive size={17} className="text-cherry" /> ZIP backup
-                <span className="rounded-full bg-ballet-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-cherry uppercase">Recommended</span>
+              <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                <FileArchive size={17} /> ZIP backup
+                <span className="-rotate-2 bg-powder px-1.5 py-0.5 text-xs font-bold text-[#1F1A2E]">Recommended</span>
               </p>
               <p className="mt-1 text-xs text-ink-soft">A complete copy: a manifest plus every photo as a separate file.</p>
             </div>
@@ -107,13 +107,13 @@ export function BackupSection() {
               <Download size={16} /> Export ZIP
             </Button>
           </div>
-          <div className="flex flex-col justify-between gap-3 rounded-2xl bg-paper p-4 ring-1 ring-line">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line-strong bg-paper p-4">
             <div>
-              <p className="flex items-center gap-2 font-medium text-ink">
-                <FileJson size={17} className="text-cherry" /> JSON backup
+              <p className="flex items-center gap-2 font-semibold text-ink">
+                <FileJson size={17} /> JSON backup
               </p>
               <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
-                <input type="checkbox" className="size-3.5 accent-[var(--color-cherry)]" checked={embed} onChange={(e) => setEmbed(e.target.checked)} />
+                <input type="checkbox" className="size-3.5" checked={embed} onChange={(e) => setEmbed(e.target.checked)} />
                 Include photos inside the file (larger)
               </label>
             </div>
@@ -132,7 +132,7 @@ export function BackupSection() {
       {/* import */}
       <div>
         <p className="eyebrow mb-2">Restore</p>
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-white/40 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-paper p-4 sm:flex-row sm:items-center">
           <p className="flex-1 text-sm text-ink-soft">
             Import a Tint&amp;Tonic <strong className="font-medium text-ink">.zip</strong> or <strong className="font-medium text-ink">.json</strong> backup. You'll see a
             preview first. Importing only <em>adds</em> records; nothing in your studio is overwritten or deleted.

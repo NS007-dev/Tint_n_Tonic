@@ -33,7 +33,7 @@ export function PaletteExplorer({ pool }: { pool: Polish[] }) {
 
   return (
     <div className="space-y-5">
-      <div className="card space-y-3 p-4 sm:p-5">
+      <div className="card space-y-3 border-t-4 border-t-pistachio p-4 shadow-[var(--shadow-soft)] sm:p-5">
         <FilterRow label="Season" options={SEASONS.map((s) => ({ id: s, label: SEASON_LABELS[s] }))} value={season} onChange={(v) => set({ season: v, palette: null }, { replace: true })} />
         <FilterRow label="Mood" options={MOODS.map((m) => ({ id: m, label: MOOD_LABELS[m] }))} value={mood} onChange={(v) => set({ mood: v, palette: null }, { replace: true })} />
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -48,7 +48,7 @@ export function PaletteExplorer({ pool }: { pool: Polish[] }) {
       </div>
 
       {ordered.length === 0 ? (
-        <div className="card p-6 text-sm text-ink-soft">No palette has that combination yet. Try another season or mood.</div>
+        <div className="rounded-2xl border border-dashed border-ink/50 bg-paper p-6 text-sm text-ink-soft">No palette has that combination yet. Try another season or mood.</div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2" aria-label="Palettes">
           {ordered.map((p) => (
@@ -65,7 +65,7 @@ export function PaletteExplorer({ pool }: { pool: Polish[] }) {
 function FilterRow({ label, options, value, onChange }: { label: string; options: { id: string; label: string }[]; value: string | null; onChange: (v: string | null) => void }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
-      <span className="w-16 shrink-0 text-xs font-medium text-ink-soft">{label}</span>
+      <span className="w-16 shrink-0 text-xs font-semibold text-ink-soft">{label}</span>
       <button type="button" className="chip" aria-pressed={!value} onClick={() => onChange(null)}>
         Any
       </button>
@@ -85,20 +85,20 @@ function PaletteCard({ palette, pool, highlighted }: { palette: PlaygroundPalett
     if (highlighted) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
   }, [highlighted])
   return (
-    <article ref={ref} className={`card h-full overflow-hidden ${highlighted ? 'ring-2 ring-cherry' : ''}`} data-testid="palette-card" data-palette={palette.id}>
-      <div className="flex h-14" aria-hidden>
+    <article ref={ref} className={`card h-full overflow-hidden transition-transform ${highlighted ? '-rotate-1 shadow-[var(--shadow-soft)]' : ''}`} data-testid="palette-card" data-palette={palette.id}>
+      <div className="flex h-20 border-b border-line-strong" aria-hidden>
         {palette.colors.map((c, i) => (
-          <span key={`${c}${i}`} className="flex-1" style={{ background: c }} />
+          <span key={`${c}${i}`} className="flex-1 border-r border-line-strong last:border-r-0" style={{ background: c }} />
         ))}
       </div>
       <div className="p-4 sm:p-5">
-        {highlighted && <p className="eyebrow text-cherry">Your surprise palette</p>}
-        <h3 className="font-serif text-xl text-ink">{palette.name}</h3>
-        <p className="mt-0.5 font-serif text-sm text-ink-soft italic">{palette.mood}</p>
-        <p className="mt-1.5 flex flex-wrap gap-1 text-[0.68rem] text-ink-faint">
-          {palette.season && <span className="rounded-full bg-cream px-2 py-0.5 ring-1 ring-line">{SEASON_LABELS[palette.season]}</span>}
+        {highlighted && <p className="eyebrow mb-1.5 text-cherry">Your surprise palette</p>}
+        <h3 className="text-[1.75rem] leading-none text-ink">{palette.name}</h3>
+        <p className="mt-1 text-sm text-ink-soft">{palette.mood}</p>
+        <p className="mt-2 flex flex-wrap gap-1 text-xs font-semibold text-ink-soft">
+          {palette.season && <span className="rounded-lg border border-ink/30 px-1.5 py-0.5">{SEASON_LABELS[palette.season]}</span>}
           {palette.moods.map((m) => (
-            <span key={m} className="rounded-full bg-cream px-2 py-0.5 ring-1 ring-line">
+            <span key={m} className="rounded-lg border border-ink/30 px-1.5 py-0.5">
               {MOOD_LABELS[m]}
             </span>
           ))}
@@ -109,12 +109,12 @@ function PaletteCard({ palette, pool, highlighted }: { palette: PlaygroundPalett
             const tier = match ? tierFor(match.dE, null) : null
             return (
               <li key={`${hex}${i}`} className="flex min-w-0 flex-col items-center text-center">
-                <span className="mb-1 h-1.5 w-7 rounded-full ring-1 ring-black/5" style={{ background: hex }} aria-hidden />
+                <span className="mb-1 h-2 w-7 rounded-lg border border-ink/40" style={{ background: hex }} aria-hidden />
                 {match && tier ? (
                   <Link to={`/stash/${match.polish.id}`} className="group flex min-w-0 flex-col items-center" title={`${match.polish.name}: ${describeDistance(match.dE).toLowerCase()} to ${hex} (ΔE ${match.dE.toFixed(1)})`}>
                     <NailSwatch hex={match.polish.hex} finish={match.polish.finish} opacity={match.polish.opacity} secondaryHex={match.polish.secondaryHex} size={26} />
                     <span className="mt-0.5 line-clamp-2 w-full text-[0.65rem] leading-tight text-ink-soft">{match.polish.name}</span>
-                    <span className={`text-[0.6rem] ${tier === 'approximate' ? 'text-ink-faint' : 'text-[#2f5a2b]'}`}>{tier === 'approximate' ? 'approx.' : 'close'}</span>
+                    <span className={`text-[0.6rem] ${tier === 'approximate' ? 'text-ink-faint' : 'font-semibold text-[#2F6B3A]'}`}>{tier === 'approximate' ? 'approx.' : 'close'}</span>
                     {match.polish.isDemo && <DemoBadge className="mt-0.5 !px-1 !text-[0.5rem]" />}
                   </Link>
                 ) : (

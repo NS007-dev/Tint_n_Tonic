@@ -20,7 +20,7 @@ export function PolishLine({ polish, size = 26, extra, linked = true }: { polish
     </>
   )
   return linked ? (
-    <Link to={`/stash/${polish.id}`} className="flex min-w-0 items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-ballet-soft/60">
+    <Link to={`/stash/${polish.id}`} className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[var(--sec-soft)]">
       {body}
     </Link>
   ) : (

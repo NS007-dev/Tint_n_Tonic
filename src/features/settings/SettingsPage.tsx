@@ -10,10 +10,11 @@ import { BackupSection } from '../backup/BackupSection'
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="card grid gap-5 p-5 sm:p-6 md:grid-cols-[16rem_1fr]">
+    <section className="settings-sec grid gap-5 border-t border-line-strong py-7 md:grid-cols-[16rem_1fr]">
       <div>
-        <h2 className="text-xl">{title}</h2>
-        {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
+        <span className="sec-num block text-xs font-bold text-ink-soft" aria-hidden />
+        <h2 className="mt-1 text-[1.9rem] leading-none">{title}</h2>
+        {description && <p className="mt-2 text-sm text-ink-soft">{description}</p>}
       </div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -30,7 +31,7 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
-        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors peer-checked:bg-cherry peer-focus-visible:ring-2 peer-focus-visible:ring-cherry peer-focus-visible:ring-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-lg border border-line-strong bg-paper transition-colors peer-checked:bg-[var(--sec)] peer-focus-visible:outline-[2.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink after:absolute after:top-[2px] after:left-[2px] after:size-[17px] after:rounded-lg after:bg-ink/35 after:transition-transform peer-checked:after:translate-x-[19px] peer-checked:after:bg-ink"
       />
     </label>
   )
@@ -73,8 +74,8 @@ function StorageInfo() {
               {formatBytes(estimate.usage)} of {formatBytes(estimate.quota)}
             </span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-cream ring-1 ring-line">
-            <div className="h-full rounded-full bg-cherry-soft" style={{ width: `${Math.max(1, (estimate.usage / Math.max(1, estimate.quota)) * 100)}%` }} />
+          <div className="mt-1.5 h-3 overflow-hidden rounded-lg border border-line-strong bg-paper">
+            <div className="h-full bg-[var(--sec)]" style={{ width: `${Math.max(1, (estimate.usage / Math.max(1, estimate.quota)) * 100)}%` }} />
           </div>
         </div>
       )}
@@ -132,9 +133,10 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="settings-sheet space-y-0">
       <PageHeader eyebrow="Your studio" title="Settings" subtitle="Preferences are saved in this browser. Your collection never leaves your device." />
 
+      <div className="h-10" aria-hidden />
       <Section title="Nail shape" description="Used for every swatch in the app.">
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" role="radiogroup" aria-label="Nail shape">
           {NAIL_SHAPES.map((shape: NailShape) => (
@@ -144,11 +146,11 @@ export function SettingsPage() {
               role="radio"
               aria-checked={prefs.nailShape === shape}
               onClick={() => setPrefs({ nailShape: shape })}
-              className={`flex flex-col items-center gap-2 rounded-2xl border px-2 pt-3 pb-2 text-sm capitalize transition-colors ${
-                prefs.nailShape === shape ? 'border-cherry bg-ballet-soft text-ink' : 'border-line text-ink-soft hover:border-cherry-soft'
+              className={`flex flex-col items-center gap-2 rounded-lg border px-2 pt-3 pb-2 text-sm font-semibold capitalize transition-[transform,background,box-shadow] ${
+                prefs.nailShape === shape ? '-translate-y-0.5 border-line-strong bg-[var(--sec)] text-[#1F1A2E] shadow-[var(--shadow-soft)]' : 'border-ink/25 text-ink-soft hover:border-line-strong'
               }`}
             >
-              <NailSwatch hex="#873D52" finish="jelly" opacity="buildable" shape={shape} size={30} />
+              <NailSwatch hex="#D81E3A" finish="jelly" opacity="buildable" shape={shape} size={30} />
               {shape}
             </button>
           ))}

@@ -46,7 +46,7 @@ export function PolishPicker({ open, title, description, onClose, onPick }: Poli
               onPick(p)
               setQuery('')
             }}
-            className="group flex w-full flex-col items-center rounded-2xl px-1.5 pt-3 pb-2 text-center ring-1 ring-transparent transition-colors hover:bg-cream hover:ring-line focus-visible:ring-cherry"
+            className="group flex w-full flex-col items-center rounded-lg border border-transparent px-1.5 pt-3 pb-2 text-center transition-colors hover:border-line-strong hover:bg-[var(--sec-soft)] focus-visible:ring-cherry"
           >
             <span className="transition-transform group-hover:-translate-y-0.5">
               <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={30} />
@@ -62,7 +62,7 @@ export function PolishPicker({ open, title, description, onClose, onPick }: Poli
   return (
     <Modal open={open} onClose={onClose} title={title} description={description} size="lg">
       {!hasAny ? (
-        <EmptyState title="Your stash is empty" action={<Link to="/stash" className="text-cherry underline underline-offset-4">Go to My Stash</Link>}>
+        <EmptyState title="Your stash is empty" action={<Link to="/stash" className="text-link">Go to My Stash</Link>}>
           The Lab layers polishes you own. Add a bottle first.
         </EmptyState>
       ) : (
@@ -70,7 +70,7 @@ export function PolishPicker({ open, title, description, onClose, onPick }: Poli
           <label className="relative block">
             <span className="sr-only">Search polishes</span>
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-faint" />
-            <input type="search" className="field rounded-full pl-10" placeholder="Search by name, brand, finish, colour…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input type="search" className="field pl-10" placeholder="Search by name, brand, finish, colour…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <section aria-label="Your polishes">
             <p className="eyebrow mb-2">Your polishes</p>

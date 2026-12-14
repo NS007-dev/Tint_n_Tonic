@@ -52,12 +52,12 @@ export function SavedCombinations({ activeId }: { activeId: string | null }) {
 
   return (
     <section aria-labelledby="saved-heading" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line-strong pb-3">
         <div>
-          <h2 id="saved-heading" className="text-3xl text-ink">
+          <h2 id="saved-heading" className="text-[2.4rem] leading-none text-ink">
             Saved combinations
           </h2>
-          <p className="text-sm text-ink-soft">
+          <p className="mt-1 text-sm text-ink-soft">
             {combinations.length ? `Tick up to ${MAX_COMPARE} to compare them side by side.` : 'Recipes you save will appear here.'}
           </p>
         </div>
@@ -69,42 +69,46 @@ export function SavedCombinations({ activeId }: { activeId: string | null }) {
       </div>
 
       {combinations.length === 0 ? (
-        <div className="card">
-          <EmptyState compact title="No saved combinations yet" tones={['#873D52', '#EBC4D2', '#F5E4A9']}>
+        <div className="rounded-2xl border border-dashed border-ink/50 bg-paper">
+          <EmptyState compact title="No saved combinations yet" tones={['#BFE3A5', '#FFB3CB', '#FFE27A']}>
             Build a stack above and press Save. It stays in this browser and is included in your backups.
           </EmptyState>
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Saved combinations">
-          {combinations.map((c) => {
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Saved combinations">
+          {combinations.map((c, i) => {
             const isSelected = selected.includes(c.id)
             const missing = c.layers.filter((l) => !getPolish(l.polishId)).length
             return (
               <li
                 key={c.id}
-                className={`card relative flex gap-4 p-4 transition-shadow ${activeId === c.id ? 'ring-2 ring-cherry' : ''}`}
+                className={`card relative flex gap-4 border-t-4 border-t-pistachio p-4 pt-7 transition-shadow ${activeId === c.id ? 'shadow-[var(--shadow-soft)]' : ''}`}
                 aria-current={activeId === c.id ? 'true' : undefined}
               >
+                <span className="absolute top-1.5 left-4 text-xs font-bold text-ink-soft" aria-hidden>
+                  Recipe Nº {String(combinations.length - i).padStart(2, '0')}
+                  {activeId === c.id ? ' · on the bench' : ''}
+                </span>
                 <Link to={`/lab/${c.id}`} className="shrink-0" aria-label={`Open ${c.name}`} tabIndex={-1}>
                   <CombinationPreview combination={c} size={54} />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <Link to={`/lab/${c.id}`} className="line-clamp-2 font-serif text-lg leading-snug text-ink hover:text-cherry">
+                  <Link to={`/lab/${c.id}`} className="line-clamp-2 text-[1.3rem] leading-[1.05] font-bold text-ink [font-stretch:82%] hover:underline hover:decoration-pistachio hover:decoration-[3px]">
                     {c.name}
                   </Link>
-                  <p className="mt-0.5 text-xs text-ink-faint">
+                  <p className="mt-1 text-xs font-semibold text-ink-soft">
                     {c.layers.length} layer{c.layers.length === 1 ? '' : 's'} · {TOP_COAT_LABELS[topCoatOf(c)]} · {relativeDays(c.updatedAt)}
                   </p>
                   {missing > 0 && (
-                    <p className="mt-1 text-xs text-[#9e2c3a]">
+                    <p className="mt-1 text-xs text-danger">
                       {missing} polish{missing === 1 ? '' : 'es'} no longer in your stash
                     </p>
                   )}
                   <div className="mt-2 flex items-center gap-0.5">
-                    <label className="mr-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-xs text-ink-soft hover:bg-cream">
+                    <label className="mr-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft hover:bg-ink/5">
                       <input
                         type="checkbox"
-                        className="size-3.5 accent-[var(--color-cherry)]"
+                        className="size-3.5"
                         checked={isSelected}
                         disabled={!isSelected && selected.length >= MAX_COMPARE}
                         onChange={() => toggleSelect(c.id)}

@@ -131,11 +131,11 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
     >
       {/* Left column: preview + photo */}
       <div className="space-y-4">
-        <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-ballet-soft via-cream to-lilac-soft p-4 ring-1 ring-line">
+        <div className="flex items-center gap-4 rounded-2xl bg-[var(--sec-soft)] p-4 ring-1 ring-ink/20">
           <div className="shrink-0">{preview}</div>
           <div className="min-w-0">
             <p className="eyebrow">Live preview</p>
-            <p className="mt-1 truncate font-serif text-xl text-ink">{values.name || 'Untitled shade'}</p>
+            <p className="mt-1 truncate font-display text-xl text-ink">{values.name || 'Untitled shade'}</p>
             <p className="truncate text-sm text-ink-soft">{values.brand || 'Brand'}</p>
             <p className="mt-1 font-mono text-xs text-ink-faint">{values.hex}</p>
           </div>
@@ -160,7 +160,7 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={photoBusy}
-              className="flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line-strong bg-white/50 px-4 py-7 text-sm text-ink-soft transition-colors hover:border-cherry-soft hover:bg-white"
+              className="flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-ink/50 bg-paper px-4 py-7 text-sm text-ink-soft transition-colors hover:border-cherry-soft hover:bg-white"
             >
               <ImagePlus size={22} className="text-cherry-soft" />
               {photoBusy ? 'Preparing photo…' : 'Upload a photo'}
@@ -175,14 +175,14 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
             aria-label="Choose bottle photo"
             onChange={(e) => void handleFile(e.target.files?.[0])}
           />
-          {photoError && <p className="mt-1.5 text-xs text-[#9e2c3a]">{photoError}</p>}
+          {photoError && <p className="mt-1.5 text-xs text-danger">{photoError}</p>}
         </div>
       </div>
 
       {/* Right column: details */}
       <div className="space-y-4">
         {error && (
-          <p role="alert" className="rounded-xl bg-[#f8e1e4] px-3 py-2 text-sm text-[#82222f]">
+          <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-deep">
             {error}
           </p>
         )}
@@ -236,7 +236,7 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
         </fieldset>
 
         {supportsSecondary && (
-          <div className="rounded-2xl bg-cream/70 p-3 ring-1 ring-line">
+          <div className="rounded-2xl border border-ink/25 bg-cream p-3">
             <label className="flex items-center gap-2 text-sm text-ink-soft">
               <input
                 type="checkbox"
@@ -273,7 +273,7 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
             <span className="field-label" id={`${ids}-coats`}>
               Coats
             </span>
-            <div className="inline-flex items-center rounded-full border border-line-strong bg-white/80" role="group" aria-labelledby={`${ids}-coats`}>
+            <div className="stepper" role="group" aria-labelledby={`${ids}-coats`}>
               <button type="button" className="p-2.5 text-ink-soft hover:text-cherry disabled:opacity-30" aria-label="Fewer coats" disabled={values.coats <= 1} onClick={() => set('coats', values.coats - 1)}>
                 <Minus size={15} />
               </button>
@@ -303,7 +303,7 @@ export function PolishForm({ formId, values, onChange, onSubmit, brandSuggestion
 
         <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-soft">
           <input type="checkbox" className="peer sr-only" checked={values.favourite} onChange={(e) => set('favourite', e.target.checked)} />
-          <span className="inline-flex size-8 items-center justify-center rounded-full ring-1 ring-line-strong transition-colors peer-checked:bg-ballet-soft peer-checked:text-cherry peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
+          <span className="inline-flex size-8 items-center justify-center rounded-lg border border-line-strong transition-colors peer-checked:bg-cherry peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cherry">
             <Heart size={16} fill={values.favourite ? 'currentColor' : 'none'} />
           </span>
           Favourite

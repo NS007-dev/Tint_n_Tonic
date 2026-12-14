@@ -15,7 +15,7 @@ export function ManicureCover({ manicure, className = '' }: { manicure: Manicure
   }
   const shades = manicure.polishIds.map(getPolish).filter((p) => !!p).slice(0, 4)
   return (
-    <div className={`flex size-full items-center justify-center bg-gradient-to-br from-ballet-soft via-cream to-lilac-soft ${className}`}>
+    <div className={`flex size-full items-center justify-center bg-butter-soft ${className}`}>
       {shades.length ? (
         <div className="flex items-end">
           {shades.map((p, i) => (
@@ -25,13 +25,15 @@ export function ManicureCover({ manicure, className = '' }: { manicure: Manicure
           ))}
         </div>
       ) : (
-        <span className="font-serif text-sm italic text-ink-faint">No photo</span>
+        <span className="text-xs font-bold text-ink-soft">no photo</span>
       )}
     </div>
   )
 }
 
-/** Scrapbook-style card for the diary gallery and the dashboard. */
+const TAPES = ['rgb(255 179 203 / 0.8)', 'rgb(191 227 165 / 0.85)', 'rgb(169 203 240 / 0.85)', 'rgb(255 226 122 / 0.85)', 'rgb(201 182 242 / 0.8)']
+
+/** Taped instant photo for the diary gallery. */
 export function ManicureCard({ manicure, tilt = 0 }: { manicure: Manicure; tilt?: number }) {
   const { getPolish } = useStudioData()
   const wear = wearLabel(manicure.wearDays)
@@ -39,21 +41,26 @@ export function ManicureCard({ manicure, tilt = 0 }: { manicure: Manicure; tilt?
   return (
     <Link
       to={`/diary/${manicure.id}`}
-      className="group block rounded-[1.1rem] bg-paper p-2 shadow-[var(--shadow-soft)] ring-1 ring-line transition-transform duration-300 [transition-timing-function:var(--ease-soft)] hover:-translate-y-0.5 hover:rotate-0 focus-visible:rotate-0"
+      className="group relative block bg-white p-2.5 pb-3 shadow-[0_1px_0_rgb(31_26_46/0.12),0_10px_22px_-12px_rgb(31_26_46/0.45)] ring-1 ring-[#1F1A2E]/10 transition-transform duration-300 [transition-timing-function:var(--ease-pop)] hover:-translate-y-1 hover:rotate-0 focus-visible:rotate-0"
       style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined }}
       data-testid="manicure-card"
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl">
+      <span
+        className="tape -top-3 left-1/2 z-10 -translate-x-1/2"
+        style={{ ['--tape' as string]: TAPES[Math.abs(Math.round(tilt * 10)) % TAPES.length], rotate: `${-tilt * 2}deg` }}
+        aria-hidden
+      />
+      <div className="relative aspect-[4/5] overflow-hidden bg-cream">
         <ManicureCover manicure={manicure} />
         {manicure.imageIds.length > 1 && (
-          <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-ink/65 px-2 py-0.5 text-[0.7rem] text-cream">
+          <span className="absolute right-2 bottom-2 flex items-center gap-1 bg-white px-1.5 py-0.5 text-xs font-semibold text-[#1F1A2E] ring-1 ring-[#1F1A2E]">
             <Images size={12} aria-hidden /> {manicure.imageIds.length}
           </span>
         )}
       </div>
-      <div className="px-1 pb-1 pt-2.5">
-        <p className="eyebrow">{formatDiaryDate(manicure.date, 'short')}</p>
-        <h3 className="mt-0.5 line-clamp-2 font-serif text-base leading-snug text-ink group-hover:text-cherry">{manicureTitle(manicure)}</h3>
+      <div className="px-1 pt-2.5">
+        <p className="text-xs font-semibold text-[#4E4760]">{formatDiaryDate(manicure.date, 'short')}</p>
+        <h3 className="accent mt-1 line-clamp-2 text-[1.2rem] leading-[0.95] text-[#1F1A2E]">{manicureTitle(manicure)}</h3>
         <div className="mt-1.5 flex min-h-5 items-center gap-2">
           {shades.length > 0 && (
             <div className="flex shrink-0 -space-x-1" aria-label={`${shades.length} polish${shades.length > 1 ? 'es' : ''}`}>
@@ -62,7 +69,7 @@ export function ManicureCard({ manicure, tilt = 0 }: { manicure: Manicure; tilt?
               ))}
             </div>
           )}
-          {wear && <span className="truncate text-xs text-ink-soft">{wear}</span>}
+          {wear && <span className="truncate text-xs font-bold text-[#D81E3A]">{wear}</span>}
         </div>
       </div>
     </Link>

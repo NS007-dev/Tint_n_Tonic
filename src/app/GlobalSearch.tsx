@@ -71,7 +71,7 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         aria-label="Search your stash"
         placeholder="Search shades, brands, finishes…"
-        className="h-10 w-full rounded-full border border-line bg-white/70 pr-10 pl-10 text-sm text-ink placeholder:text-ink-faint focus:border-cherry-soft focus:bg-white focus:outline-none"
+        className="h-10 w-full rounded-2xl border border-ink/30 bg-paper pr-10 pl-10 text-sm text-ink placeholder:text-ink-faint focus:border-line-strong focus:shadow-[var(--shadow-soft)] focus:outline-none"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -97,13 +97,13 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
           }
         }}
       />
-      <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-line bg-cream px-1.5 text-[0.7rem] text-ink-faint lg:block">/</kbd>
+      <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 mono rounded-lg border border-ink/30 bg-cream px-1.5 text-[0.65rem] text-ink-soft lg:block">/</kbd>
 
       {open && query.trim() && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-12 z-40 animate-fade-up overflow-hidden rounded-2xl border border-line bg-paper p-1.5 shadow-[var(--shadow-lift)]"
+          className="absolute inset-x-0 top-12 z-40 animate-fade-up overflow-hidden rounded-2xl border border-line-strong bg-paper p-1.5 shadow-[var(--shadow-lift)]"
         >
           {results.length === 0 && <li className="px-3 py-3 text-sm text-ink-soft">No shades match “{query.trim()}”.</li>}
           {results.map((p, i) => (
@@ -115,7 +115,7 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => finish(`/stash/${p.id}`)}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-1.5 ${active === i ? 'bg-ballet-soft' : ''}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-1.5 ${active === i ? 'bg-[var(--sec-soft)]' : ''}`}
             >
               <NailSwatch hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} size={18} />
               <span className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
             onMouseDown={(e) => e.preventDefault()}
             onClick={seeAll}
             onMouseEnter={() => setActive(results.length)}
-            className={`mt-1 flex cursor-pointer items-center justify-between rounded-xl border-t border-line px-3 py-2 text-sm text-cherry ${active === results.length ? 'bg-ballet-soft' : ''}`}
+            className={`mt-1 flex cursor-pointer items-center justify-between rounded-xl border-t border-line px-3 py-2 text-sm text-cherry ${active === results.length ? 'bg-[var(--sec-soft)]' : ''}`}
           >
             See all results in My Stash <ArrowRight size={15} />
           </li>

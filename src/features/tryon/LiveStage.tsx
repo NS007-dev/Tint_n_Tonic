@@ -199,14 +199,16 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
   const err = camera.error ? CAMERA_ERROR_TEXT[camera.error] : null
 
   return (
-    <div className="space-y-3">
-      <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] bg-ink ring-1 ring-line sm:aspect-video ${camera.status === 'live' ? '' : 'min-h-80'}`}>
+    <div className="space-y-6">
+      {/* the vanity mirror: a bulb-lit frame around the camera */}
+      <div className="vanity-frame">
+      <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-[0.7rem] bg-[#140a10] text-[#FFF3EA] ring-1 ring-black/50 sm:aspect-video ${camera.status === 'live' ? '' : 'min-h-80'}`}>
         {/* the stream must be in the DOM and playing (iOS); it's drawn to the canvas, not shown */}
         <video ref={videoRef} playsInline muted autoPlay className="pointer-events-none absolute top-0 left-0 h-px w-px opacity-0" aria-hidden />
         <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full object-contain ${live_ ? '' : 'hidden'}`} role="img" aria-label="Live camera with estimated polish" data-testid="tryon-canvas" />
 
         {!live_ && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-cream">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-[#F8F1E6]">
             {camera.status === 'starting' ? (
               <>
                 <LoaderCircle size={28} className="animate-spin" />
@@ -214,9 +216,9 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
               </>
             ) : camera.status === 'error' && err ? (
               <div role="alert" className="max-w-md">
-                <CameraOff size={28} className="mx-auto mb-3 text-ballet" />
-                <p className="font-serif text-xl">{err.title}</p>
-                <p className="mt-1 text-sm text-cream/80">{err.body}</p>
+                <CameraOff size={28} className="mx-auto mb-3 text-[#FFE27A]" />
+                <p className="font-display text-xl">{err.title}</p>
+                <p className="mt-1 text-sm text-[#F8F1E6]/80">{err.body}</p>
                 {camera.error !== 'insecure' && camera.error !== 'unsupported' && (
                   <Button className="mt-4" variant="secondary" onClick={() => void camera.start()}>
                     <RefreshCw size={16} /> Try again
@@ -225,18 +227,18 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
               </div>
             ) : camera.status === 'paused-hidden' ? (
               <div>
-                <Pause size={28} className="mx-auto mb-3 text-ballet" />
-                <p className="font-serif text-xl">Camera paused</p>
-                <p className="mt-1 text-sm text-cream/80">It switched off while the page was in the background.</p>
+                <Pause size={28} className="mx-auto mb-3 text-[#FFE27A]" />
+                <p className="font-display text-xl">Camera paused</p>
+                <p className="mt-1 text-sm text-[#F8F1E6]/80">It switched off while the page was in the background.</p>
                 <Button className="mt-4" variant="secondary" onClick={() => void camera.start()}>
                   <Camera size={16} /> Resume camera
                 </Button>
               </div>
             ) : (
               <div>
-                <Hand size={30} className="mx-auto mb-3 text-ballet" />
-                <p className="font-serif text-2xl">See polish on your own nails</p>
-                <p className="mx-auto mt-1 max-w-sm text-sm text-cream/80">
+                <Hand size={30} className="mx-auto mb-3 text-[#FFE27A]" />
+                <p className="font-display text-2xl">See polish on your own nails</p>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-[#F8F1E6]/80">
                   Your camera is processed on this device and never uploaded. The first start downloads about 23 MB of hand-tracking files from this site.
                 </p>
                 <Button className="mt-4" onClick={() => void camera.start()}>
@@ -249,7 +251,7 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
 
         {live_ && (
           <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-2" aria-live="polite">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-xs text-cream backdrop-blur" data-testid="tryon-status">
+            <span className="inline-flex items-center gap-1.5 mono rounded-lg bg-[#0D0A12]/80 px-2.5 py-1 text-[0.62rem] text-[#F8F1E6] backdrop-blur" data-testid="tryon-status">
               <span className="size-2 animate-pulse rounded-full bg-[#e5484d]" aria-hidden />
               {tracker.status === 'loading'
                 ? 'Loading hand tracking…'
@@ -260,7 +262,7 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
                     : DETECTION_TEXT[detection]}
             </span>
             {tracker.info && tracker.status === 'ready' && (
-              <span className="rounded-full bg-ink/60 px-2.5 py-1 text-[0.7rem] text-cream/85 backdrop-blur" data-testid="tryon-delegate">
+              <span className="mono rounded-lg bg-[#0D0A12]/70 px-2.5 py-1 text-[0.6rem] text-[#F8F1E6]/85 backdrop-blur" data-testid="tryon-delegate">
                 {tracker.info.delegate}
                 {tracker.info.fallbackReason ? ` · ${tracker.info.fallbackReason}` : ''}
                 {fps ? ` · ${fps} fps` : ''}
@@ -269,13 +271,14 @@ export function LiveStage({ look, strength, showPolish, onTogglePolish, settings
           </div>
         )}
         {live_ && tracker.status === 'error' && (
-          <p role="alert" className="absolute inset-x-3 bottom-3 rounded-xl bg-ink/80 px-3 py-2 text-sm text-cream backdrop-blur">
+          <p role="alert" className="absolute inset-x-3 bottom-3 rounded-lg bg-[#0D0A12]/85 px-3 py-2 text-sm text-[#F8F1E6] backdrop-blur">
             {tracker.error} You can still use <strong>Freeze &amp; adjust</strong> or a photo and place the nails yourself.
           </p>
         )}
       </div>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         {live_ ? (
           <Button variant="secondary" onClick={camera.stop}>
             <CameraOff size={16} /> Camera off

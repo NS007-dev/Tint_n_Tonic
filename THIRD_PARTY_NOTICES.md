@@ -21,7 +21,7 @@ Tint&Tonic is MIT-licensed (see `LICENSE`). It bundles or downloads the followin
 
 ## Fonts
 
-- **Fraunces** and **DM Sans** via Fontsource (`@fontsource-variable/*`). SIL Open Font License 1.1.
+- **Nunito**, **Bricolage Grotesque**, **Fraunces** and **Martian Mono** via Fontsource (`@fontsource-variable/*`). SIL Open Font License 1.1.
 
 ## Test fixtures
 

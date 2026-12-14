@@ -1,64 +1,159 @@
 @import 'tailwindcss';
 
 /* ---------------------------------------------------------------
-   Tint&Tonic design tokens
-   Palette: ballet pink, vanilla cream, cherry burgundy, buttercream,
-   lilac, peach — plus an ink + line scale for legible text/UI.
+   Tint&Tonic: "Lacquer & Co."
+   The app as a small polish brand's world: label stock, ink outlines,
+   flat colour blocks, mono "ingredient" data. Every destination has
+   its own cap colour (see [data-section] below). Polish colours are
+   the content; the palette around them stays flat and graphic.
 ---------------------------------------------------------------- */
 @theme {
-  --color-ballet: #ebc4d2;
-  --color-ballet-soft: #f6e1e8;
-  --color-cream: #fff8ee;
-  --color-paper: #fffcf7;
-  --color-cherry: #873d52;
-  --color-cherry-deep: #6a2b3e;
-  --color-cherry-soft: #b9768a;
-  --color-butter: #f5e4a9;
-  --color-butter-soft: #faf0cf;
-  --color-lilac: #d9cbe9;
-  --color-lilac-soft: #ebe3f4;
-  --color-peach: #f3c7b5;
-  --color-peach-soft: #f9e2d8;
+  /* label stock + ink */
+  --color-cream: #fff8f6;
+  --color-paper: #ffffff;
+  --color-ink: #3b2734;
+  --color-ink-soft: #6b5462;
+  --color-ink-faint: #8a7280;
+  --color-line: #f0dfe5;
+  --color-line-strong: #dcbfca;
 
-  --color-ink: #3b2a30;
-  --color-ink-soft: #6e5860;
-  --color-ink-faint: #9c868d;
-  --color-line: #eaddd5;
-  --color-line-strong: #d9c7bd;
+  /* the range */
+  --color-cherry: #c8264f;
+  --color-cherry-deep: #a01b3f;
+  --color-cherry-soft: #e98aa3;
+  --color-ballet: #f7c5d5;
+  --color-ballet-soft: #fde8ef;
+  --color-butter: #ffe27a;
+  --color-butter-soft: #fff4c7;
+  --color-lilac: #c9b6f2;
+  --color-lilac-soft: #eee7fd;
+  --color-peach: #ffb48f;
+  --color-peach-soft: #ffe6d9;
+  --color-pistachio: #bfe3a5;
+  --color-pistachio-soft: #e8f5de;
+  --color-powder: #a9cbf0;
+  --color-powder-soft: #e3eefb;
+  --color-danger: #b0102c;
+  --color-danger-deep: #860a20;
+  --color-danger-soft: #ffe0e5;
 
+  --font-sans: 'Nunito Variable', ui-rounded, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --radius-card: 1.375rem;
+  /* small radii: labels and caps, not pills */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.4rem;
+  --radius-card: 1.1rem;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 1px 2px rgb(59 42 48 / 0.05), 0 6px 20px -8px rgb(135 61 82 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(59 42 48 / 0.06), 0 18px 40px -16px rgb(135 61 82 / 0.32);
+  /* flat print shadows: offset, no blur */
+  --shadow-soft: 0 1px 2px rgb(120 40 70 / 0.06), 0 8px 22px -12px rgb(200 38 79 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(120 40 70 / 0.08), 0 16px 34px -14px rgb(200 38 79 / 0.38);
+  --shadow-hard: var(--shadow-soft);
   --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.7);
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --animate-fade-up: fade-up 0.45s var(--ease-soft) both;
-  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-fade-up: fade-up 0.4s var(--ease-soft) both;
+  --animate-shimmer: stripes 1.1s linear infinite;
+  --animate-peel: peel 0.5s var(--ease-pop) both;
 
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
-  @keyframes shimmer {
+  @keyframes stripes {
     from {
-      background-position: -200% 0;
+      background-position: 0 0;
     }
     to {
-      background-position: 200% 0;
+      background-position: 28px 0;
     }
   }
+  @keyframes peel {
+    from {
+      opacity: 0;
+      transform: rotate(var(--tilt, 0deg)) scale(0.85) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(var(--tilt, 0deg));
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Section identities. AppShell sets data-section from the route.
+   --sec is the cap colour, --sec-soft its tint, --sec-ink text on it.
+---------------------------------------------------------------- */
+[data-section] {
+  --sec: var(--color-cherry);
+  --sec-soft: var(--color-ballet-soft);
+  --sec-ink: #ffffff;
+  --focus: var(--color-ink);
+}
+[data-section='stash'] {
+  --sec: var(--color-cherry);
+  --sec-soft: var(--color-ballet-soft);
+}
+[data-section='lab'] {
+  --sec: var(--color-pistachio);
+  --sec-soft: var(--color-pistachio-soft);
+  --sec-ink: var(--color-ink);
+}
+[data-section='diary'] {
+  --sec: var(--color-butter);
+  --sec-soft: var(--color-butter-soft);
+  --sec-ink: var(--color-ink);
+}
+[data-section='playground'] {
+  --sec: var(--color-lilac);
+  --sec-soft: var(--color-lilac-soft);
+  --sec-ink: var(--color-ink);
+}
+[data-section='settings'] {
+  --sec: var(--color-powder);
+  --sec-soft: var(--color-powder-soft);
+  --sec-ink: var(--color-ink);
+}
+/* Try-On is the vanity: the whole shell turns to a dark dressing room.
+   Overriding the tokens re-themes every component inside without forking them. */
+[data-section='try-on'] {
+  --color-cream: #2a1520;
+  --color-paper: #3a1f2d;
+  --color-ink: #fff3ea;
+  --color-ink-soft: #f0d3dc;
+  --color-ink-faint: #c9a6b4;
+  --color-line: #573244;
+  --color-line-strong: #8a5a70;
+  --color-ballet-soft: #3b2433;
+  --color-butter-soft: #3a3320;
+  --color-lilac-soft: #2d2640;
+  --color-peach-soft: #3a2a24;
+  --color-cherry: #ff4d68;
+  --color-cherry-deep: #ff7b8f;
+  --color-cherry-soft: #ff9aab;
+  --color-danger: #ff6b80;
+  --color-danger-deep: #ff97a6;
+  --color-danger-soft: #42202a;
+  --color-pistachio-soft: #26331f;
+  --color-powder-soft: #1f2a3a;
+  --sec: var(--color-butter);
+  --sec-soft: #3a3320;
+  --sec-ink: #1f1a2e;
+  --focus: var(--color-butter);
+  color-scheme: dark;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, #5a2a40, transparent 70%), var(--color-cream);
 }
 
 @layer base {
@@ -69,63 +164,259 @@
   }
   body {
     @apply bg-cream font-sans text-ink;
-    /* faint paper grain so large cream areas don't look flat */
-    background-image:
-      radial-gradient(circle at 12% 8%, rgb(235 196 210 / 0.22), transparent 38%),
-      radial-gradient(circle at 92% 18%, rgb(217 203 233 / 0.22), transparent 32%);
-    background-attachment: fixed;
     min-height: 100dvh;
   }
   h1,
   h2,
   h3 {
-    @apply font-serif;
-    font-variation-settings: 'opsz' 72;
-    letter-spacing: -0.015em;
+    @apply font-display;
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: -0.025em;
   }
   ::selection {
-    background: var(--color-ballet);
-    color: var(--color-ink);
+    background: var(--color-butter);
+    color: #1f1a2e;
   }
   :focus-visible {
-    outline: 2px solid var(--color-cherry);
+    outline: 2.5px solid var(--focus, var(--color-ink));
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 3px;
   }
   input[type='range'] {
-    accent-color: var(--color-cherry);
+    accent-color: var(--color-ink);
+  }
+  [data-section='try-on'] input[type='range'] {
+    accent-color: var(--color-butter);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-ink);
   }
 }
 
 @layer components {
+  /* Cards: milky, hairline blush border, soft glow. */
   .card {
     @apply rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-soft)];
   }
+  /* Page kicker: a small soft italic serif with a tiny polish dot. */
   .eyebrow {
-    @apply text-[0.68rem] font-semibold tracking-[0.18em] text-ink-faint uppercase;
+    @apply flex w-fit items-center gap-1.5 text-[1rem] leading-none text-cherry;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-variation-settings: 'SOFT' 100;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    flex: none;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 30%), var(--sec, var(--color-cherry));
   }
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+    @apply mb-1.5 block text-sm font-bold text-ink-soft;
   }
   .field {
-    @apply w-full rounded-xl border border-line-strong bg-white/80 px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-ink-faint transition-colors focus:border-cherry focus:bg-white focus:outline-none;
+    @apply w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-[0.95rem] text-ink transition-[border-color,box-shadow] placeholder:text-ink-faint focus:border-cherry-soft focus:outline-none;
+  }
+  .field:focus {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--sec, var(--color-cherry)) 30%, transparent);
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/70 px-3 py-1.5 text-sm text-ink-soft transition-colors hover:border-cherry-soft hover:text-ink;
+    @apply inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-paper px-3 py-1 text-sm font-semibold text-ink-soft transition-[background,color,border-color] hover:border-cherry-soft hover:text-ink;
   }
   .chip[aria-pressed='true'],
   .chip[data-active='true'] {
-    @apply border-cherry bg-cherry text-cream;
+    @apply border-cherry bg-cherry text-white;
   }
   .skeleton {
-    background: linear-gradient(90deg, #f3e8e2 0%, #fbf3ee 50%, #f3e8e2 100%);
+    background: linear-gradient(90deg, var(--color-ballet-soft) 0%, var(--color-cream) 50%, var(--color-ballet-soft) 100%);
     background-size: 200% 100%;
     @apply animate-shimmer rounded-xl;
   }
-  /* hand-drawn underline used for headline accents */
+  /* soft brush stroke behind part of a headline */
   .scribble {
-    background-image: linear-gradient(transparent 62%, rgb(245 228 169 / 0.9) 62%, rgb(245 228 169 / 0.9) 88%, transparent 88%);
-    padding: 0 0.08em;
+    background-image: linear-gradient(transparent 60%, color-mix(in oklab, var(--sec, var(--color-ballet)) 60%, transparent) 60%, color-mix(in oklab, var(--sec, var(--color-ballet)) 60%, transparent) 90%, transparent 90%);
+    padding: 0 0.06em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .segmented {
+    @apply grid overflow-hidden rounded-xl border border-line-strong bg-paper p-1 gap-1;
+  }
+  .seg {
+    @apply min-w-0 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-ballet-soft hover:text-ink disabled:opacity-40;
+  }
+  .seg[aria-checked='true'],
+  .seg[aria-selected='true'],
+  .seg[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--sec) 55%, var(--color-paper));
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(120 40 70 / 0.12);
+  }
+  .btn-link {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-paper px-4 text-[0.95rem] font-bold whitespace-nowrap text-ink shadow-[var(--shadow-soft)] transition-[transform,box-shadow,background,border-color] hover:-translate-y-px hover:border-cherry-soft hover:shadow-[var(--shadow-lift)];
+  }
+  .btn-link-primary {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-cherry px-5 text-[0.95rem] font-bold whitespace-nowrap text-white shadow-[0_8px_18px_-8px_rgb(200_38_79/0.7)] transition-[transform,box-shadow,background] hover:-translate-y-px hover:bg-cherry-deep;
+  }
+  .text-link {
+    @apply font-bold text-cherry underline decoration-cherry-soft decoration-2 underline-offset-4;
+  }
+  .text-link:hover {
+    text-decoration-color: var(--color-cherry);
+  }
+  .stepper {
+    @apply inline-flex items-center rounded-xl border border-line-strong bg-paper;
+  }
+  .settings-sheet {
+    counter-reset: settings-sec;
+  }
+  .settings-sec {
+    counter-increment: settings-sec;
+  }
+  .settings-sec .sec-num::before {
+    content: 'nº ' counter(settings-sec);
+  }
+  /* Display headings: soft, open, not condensed. */
+  .display {
+    @apply font-display;
+    font-optical-sizing: auto;
+    font-weight: 560;
+    font-stretch: 100%;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  /* Technical data only: hex codes, ΔE, counts. */
+  .mono {
+    @apply font-mono;
+    font-stretch: 87.5%;
+    letter-spacing: -0.01em;
+  }
+  .liftable {
+    transition:
+      transform 0.25s var(--ease-soft),
+      box-shadow 0.25s var(--ease-soft);
+  }
+  .liftable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  /* soft range stripe */
+  .range-stripe {
+    background: linear-gradient(90deg, #f7c5d5, #c8264f 22%, #f7c5d5 38%, #ffe9a8 54%, #c9b6f2 72%, #a9cbf0 88%, #f7c5d5);
+    opacity: 0.85;
+  }
+  /* Lab: faint blush grid */
+  .graph-paper,
+  [data-section='lab'] .section-surface {
+    background-color: var(--color-cream);
+    background-image:
+      linear-gradient(rgb(200 38 79 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(200 38 79 / 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  /* Diary: satin with organic polish splodges and a glossy sheen (no ruled lines). */
+  .journal-paper,
+  [data-section='diary'] .section-surface {
+    background-color: #fff7f8;
+    background-image:
+      radial-gradient(ellipse 140px 105px at 6% 18%, rgb(200 38 79 / 0.1) 97%, transparent 100%),
+      radial-gradient(ellipse 34px 28px at 13% 29%, rgb(200 38 79 / 0.1) 96%, transparent 100%),
+      radial-gradient(ellipse 170px 120px at 96% 12%, rgb(201 182 242 / 0.28) 97%, transparent 100%),
+      radial-gradient(ellipse 120px 150px at 92% 64%, rgb(255 226 122 / 0.26) 97%, transparent 100%),
+      radial-gradient(ellipse 26px 22px at 86% 74%, rgb(255 226 122 / 0.3) 96%, transparent 100%),
+      radial-gradient(ellipse 150px 110px at 10% 86%, rgb(169 203 240 / 0.24) 97%, transparent 100%),
+      linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.7) 45%, transparent 60%),
+      linear-gradient(160deg, #fff9f7 0%, #fdeaf1 45%, #f9eef8 70%, #fff8f2 100%);
+    background-attachment: fixed;
+  }
+  [data-section='playground'] .section-surface {
+    background-color: var(--color-cream);
+    background-image:
+      radial-gradient(ellipse 160px 120px at 95% 10%, rgb(201 182 242 / 0.25) 97%, transparent 100%),
+      radial-gradient(circle, rgb(201 182 242 / 0.4) 1.3px, transparent 1.6px);
+    background-size:
+      auto,
+      22px 22px;
+    background-attachment: fixed, scroll;
+  }
+  /* Occasional expressive accent: Fraunces italic, soft axis up. Use sparingly. */
+  .accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'SOFT' 100;
+    letter-spacing: -0.01em;
+  }
+  .tape {
+    position: absolute;
+    width: 4.5rem;
+    height: 1.4rem;
+    background: var(--tape, rgb(247 197 213 / 0.8));
+    clip-path: polygon(0 8%, 6% 0, 12% 10%, 20% 2%, 100% 0, 96% 50%, 100% 100%, 88% 92%, 80% 100%, 0 100%, 4% 50%);
+    box-shadow: inset 0 0 0 999px rgb(255 255 255 / 0.18);
+    pointer-events: none;
+  }
+  .ticket {
+    mask:
+      radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  /*
+   * Hollywood vanity mirror. A layered frame (gilded rim, velvet band, inner bevel)
+   * with large glowing bulbs all the way round. Bulbs are a background tile that
+   * "space"-repeats, so they land evenly on every side; the camera covers the middle ones.
+   */
+  .vanity-frame {
+    position: relative;
+    padding: 46px;
+    border-radius: 1.6rem;
+    background-color: #4a2236;
+    background-image:
+      radial-gradient(circle, #fffdf4 0 6px, #fff0c2 8px, rgb(255 226 150 / 0.75) 11px, rgb(255 214 130 / 0.32) 17px, rgb(255 205 120 / 0.1) 24px, transparent 30px),
+      linear-gradient(145deg, #6b2f4a, #3a1828 60%, #552539);
+    background-size:
+      46px 46px,
+      auto;
+    background-repeat: space, no-repeat;
+    box-shadow:
+      0 0 0 3px #d9a86c,
+      0 0 0 6px #5a2a40,
+      0 0 0 7px #e8c08a,
+      0 0 60px 6px rgb(255 205 130 / 0.35),
+      0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .vanity-frame::after {
+    content: '';
+    position: absolute;
+    inset: 40px;
+    border-radius: 0.7rem;
+    pointer-events: none;
+    box-shadow:
+      0 0 0 3px #e8c08a,
+      0 0 26px 4px rgb(255 214 140 / 0.45);
+  }
+  @media (max-width: 640px) {
+    .vanity-frame {
+      padding: 34px;
+      background-size:
+        34px 34px,
+        auto;
+      background-image:
+        radial-gradient(circle, #fffdf4 0 4.5px, #fff0c2 6px, rgb(255 226 150 / 0.75) 8px, rgb(255 214 130 / 0.3) 12px, transparent 17px),
+        linear-gradient(145deg, #6b2f4a, #3a1828 60%, #552539);
+    }
+    .vanity-frame::after {
+      inset: 29px;
+    }
+  }
+  /* bulb strip used on the Studio invitation */
+  .vanity-bulbs {
+    background-image: radial-gradient(circle, #fffdf4 0 5px, #fff0c2 7px, rgb(255 226 150 / 0.6) 10px, rgb(255 214 130 / 0.2) 15px, transparent 20px);
+    background-size: 40px 40px;
+    background-repeat: space;
   }
 }
 

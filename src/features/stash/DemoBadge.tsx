@@ -2,7 +2,7 @@ export function DemoBadge({ className = '' }: { className?: string }) {
   return (
     <span
       title="Sample shade bundled with Tint&Tonic — not part of your own collection"
-      className={`rounded-full border border-dashed border-cherry-soft/70 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wider text-cherry uppercase ${className}`}
+      className={`inline-block -rotate-2 border border-dashed border-ink/60 bg-butter-soft px-1.5 py-px text-xs font-bold text-ink ${className}`}
     >
       Sample
     </span>

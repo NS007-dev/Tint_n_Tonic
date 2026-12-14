@@ -81,8 +81,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           {toasts.map((t) => (
             <div
               key={t.id}
-              className={`pointer-events-auto flex max-w-md animate-fade-up items-center gap-2.5 rounded-full px-4 py-2.5 text-sm shadow-[var(--shadow-lift)] ${
-                t.tone === 'error' ? 'bg-[#82222f] text-cream' : 'bg-ink text-cream'
+              className={`pointer-events-auto flex max-w-md animate-fade-up items-center gap-2.5 rounded-lg border border-[#1f1a2e] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-soft)] ${
+                t.tone === 'error' ? 'bg-[#b0102c] text-white' : 'bg-[#ffe27a] text-[#1f1a2e]'
               }`}
             >
               {t.tone === 'error' ? <CircleAlert size={16} /> : <Check size={16} />}

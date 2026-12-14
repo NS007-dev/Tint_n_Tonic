@@ -128,7 +128,7 @@ export function LabPage() {
   if (notFound) {
     return (
       <div className="card">
-        <EmptyState title="This combination isn’t here" action={<Link to="/lab" className="text-cherry underline underline-offset-4">Back to the Lab</Link>}>
+        <EmptyState title="This combination isn’t here" action={<Link to="/lab" className="text-link">Back to the Lab</Link>}>
           It may have been deleted, or the link is from another browser.
         </EmptyState>
       </div>
@@ -149,7 +149,7 @@ export function LabPage() {
             <Button variant="ghost" onClick={() => void startNew()} disabled={!hasLayers && !draft.id}>
               <RotateCcw size={16} /> New
             </Button>
-            <Link to="/lab/compare" className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong bg-white/80 px-4 text-[0.95rem] font-medium text-ink hover:border-cherry-soft">
+            <Link to="/lab/compare" className="btn-link">
               <GitCompareArrows size={16} /> Compare
             </Link>
           </>
@@ -157,11 +157,11 @@ export function LabPage() {
       />
 
       {noPolishes ? (
-        <div className="card">
+        <div className="rounded-2xl border border-dashed border-ink/50 bg-paper">
           <EmptyState
             title="Nothing to layer yet"
             action={
-              <Link to="/stash" className="inline-flex h-10 items-center rounded-full bg-cherry px-5 font-medium text-cream hover:bg-cherry-deep">
+              <Link to="/stash" className="btn-link-primary">
                 Go to My Stash
               </Link>
             }
@@ -172,8 +172,19 @@ export function LabPage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           {/* ---------- preview ---------- */}
-          <section aria-label="Preview" className="card overflow-hidden lg:sticky lg:top-24">
-            <div className="relative flex justify-center bg-gradient-to-b from-ballet-soft/60 via-cream to-paper px-6 pt-8 pb-6">
+          <section aria-label="Preview" className="card overflow-hidden shadow-[var(--shadow-soft)] lg:sticky lg:top-24">
+            <div className="relative flex justify-center border-b border-line-strong bg-pistachio-soft px-6 pt-10 pb-7">
+              <span className="absolute top-3 left-3 text-xs font-bold text-ink-soft" aria-hidden>
+                Specimen · {draft.layers.length} layer{draft.layers.length === 1 ? '' : 's'}
+              </span>
+              <span className="mono absolute top-3 right-3 text-[0.6rem] text-ink-soft" aria-hidden>
+                {result}
+              </span>
+              {/* measuring marks on the bench */}
+              <span
+                className="absolute inset-x-6 bottom-3 h-2 bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_1.5px,transparent_1.5px_12px)] opacity-40"
+                aria-hidden
+              />
               <div className="w-32 sm:w-48">
                 <NailCanvas layers={resolved} topCoat={draft.topCoat} label={hasLayers ? `Preview of ${draft.layers.length} layer combination` : 'Bare nail'} />
               </div>
@@ -181,7 +192,7 @@ export function LabPage() {
             <div className="space-y-4 p-5">
               <fieldset>
                 <legend className="eyebrow mb-2">Top coat</legend>
-                <div className="grid grid-cols-3 gap-1 rounded-full bg-cream p-1 ring-1 ring-line" role="radiogroup" aria-label="Top coat">
+                <div className="segmented grid-cols-3" role="radiogroup" aria-label="Top coat">
                   {TOP_COATS.map((t) => (
                     <button
                       key={t}
@@ -189,7 +200,7 @@ export function LabPage() {
                       role="radio"
                       aria-checked={draft.topCoat === t}
                       onClick={() => dispatch({ type: 'set-top-coat', topCoat: t })}
-                      className={`rounded-full px-2 py-1.5 text-sm transition-colors ${draft.topCoat === t ? 'bg-paper font-medium text-ink shadow-[var(--shadow-soft)]' : 'text-ink-soft hover:text-ink'}`}
+                      className="seg"
                     >
                       {t === 'none' ? 'None' : TOP_COAT_LABELS[t]}
                     </button>
@@ -199,7 +210,7 @@ export function LabPage() {
 
               {resolved.some((r) => r.drawn) && (
                 <div className="flex items-center gap-3 text-sm" data-testid="approx-result">
-                  <span className="size-9 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: result }} aria-hidden />
+                  <span className="size-9 shrink-0 rounded-lg border border-line-strong" style={{ background: result }} aria-hidden />
                   <div className="min-w-0">
                     <p className="text-ink">
                       Approximate result <span className="font-mono text-xs text-ink-soft">{result}</span>
@@ -213,8 +224,8 @@ export function LabPage() {
                 </div>
               )}
 
-              <p className="flex gap-2 rounded-xl bg-cream/70 px-3 py-2 text-xs leading-relaxed text-ink-soft">
-                <Info size={14} className="mt-0.5 shrink-0 text-cherry-soft" />
+              <p className="flex gap-2 border-l-4 border-pistachio bg-cream px-3 py-2 text-xs leading-relaxed text-ink-soft">
+                <Info size={14} className="mt-0.5 shrink-0 text-ink-soft" />
                 A visual approximation, not a prediction. Real results depend on the formula, application, lighting and your screen.
               </p>
 
@@ -222,24 +233,24 @@ export function LabPage() {
                 <Save size={16} /> {draft.id ? 'Save changes…' : 'Save combination…'}
               </Button>
               {draft.id && !draft.dirty && <p className="text-center text-xs text-ink-faint">All changes saved</p>}
-              {missingCount > 0 && <p className="text-center text-xs text-[#9e2c3a]">Replace or remove missing polishes before saving.</p>}
+              {missingCount > 0 && <p className="text-center text-xs text-danger">Replace or remove missing polishes before saving.</p>}
             </div>
           </section>
 
           {/* ---------- layer stack ---------- */}
           <section aria-labelledby="stack-heading" className="space-y-4">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="stack-heading" className="text-2xl text-ink">
+              <h2 id="stack-heading" className="text-[2.2rem] leading-none text-ink">
                 Your stack
               </h2>
-              <p className="text-xs text-ink-faint">Painted in this order, base first</p>
+              <p className="text-xs font-bold text-ink-soft">Painted in this order, base first</p>
             </div>
 
             {hasLayers && (
               // On small screens the main preview scrolls away while editing layers: keep a mini one in view
-              <div className="sticky top-[4.25rem] z-20 -mx-1 flex items-center gap-3 rounded-2xl border border-line bg-paper/95 px-3 py-2 shadow-[var(--shadow-soft)] backdrop-blur lg:hidden" data-testid="mini-preview">
+              <div className="sticky top-[4.4rem] z-20 -mx-1 flex items-center gap-3 rounded-2xl border border-line-strong bg-paper px-3 py-2 shadow-[var(--shadow-soft)] lg:hidden" data-testid="mini-preview">
                 <NailCanvas layers={resolved} topCoat={draft.topCoat} size={26} label="Mini preview" />
-                <span className="size-5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: result }} aria-hidden />
+                <span className="size-5 shrink-0 rounded-lg border border-line-strong" style={{ background: result }} aria-hidden />
                 <p className="min-w-0 flex-1 truncate text-xs text-ink-soft">
                   {draft.layers.length} layer{draft.layers.length === 1 ? '' : 's'} · {TOP_COAT_LABELS[draft.topCoat]} · approx. <span className="font-mono">{result}</span>
                 </p>
@@ -247,11 +258,11 @@ export function LabPage() {
             )}
 
             {!hasLayers ? (
-              <div className="card flex flex-col items-center gap-4 px-6 py-10 text-center">
+              <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink/50 bg-paper px-6 py-10 text-center">
                 <div className="flex items-end gap-1" aria-hidden>
-                  <NailSwatch hex="#F2CFD7" finish="sheer" opacity="sheer" size={26} tilt={-10} />
-                  <NailSwatch hex="#873D52" finish="jelly" opacity="buildable" size={32} />
-                  <NailSwatch hex="#F5E4A9" finish="glitter" opacity="sheer" secondaryHex="#C9A24B" size={26} tilt={10} />
+                  <NailSwatch hex="#FFE4EE" finish="sheer" opacity="sheer" size={26} tilt={-10} />
+                  <NailSwatch hex="#D81E3A" finish="jelly" opacity="buildable" size={32} />
+                  <NailSwatch hex="#FFE27A" finish="glitter" opacity="sheer" secondaryHex="#C9A24B" size={26} tilt={10} />
                 </div>
                 <div>
                   <h3 className="text-xl text-ink">Start with a base</h3>

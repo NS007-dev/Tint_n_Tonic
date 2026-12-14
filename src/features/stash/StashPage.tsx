@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router'
 import { Heart, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useStudioData } from '../../data/StudioDataProvider'
 import { FINISHES, FINISH_LABELS, type Finish } from '../../data/types'
-import { COLOR_FAMILIES, type ColorFamily } from '../../lib/color'
+import { COLOR_FAMILIES, hueSortKey, type ColorFamily } from '../../lib/color'
 import { STASH_SORTS, usePreferences, type StashSort } from '../../lib/preferences'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { PolishBottle } from '../../components/PolishBottle'
 import { PageHeader } from '../../app/PageHeader'
 import { PolishCard } from './PolishCard'
 import { usePolishEditor } from './PolishEditorProvider'
@@ -59,11 +60,26 @@ export function StashPage() {
   const demoCount = polishes.length - ownCount
   const filterCount = activeFilterCount(filters)
   const anyFilter = filterCount > 0 || filters.query.length > 0
+  // a little shelf of bottles, one per hue step, for the masthead
+  const shelf = useMemo(() => {
+    const byHue = [...visiblePool].sort((a, b) => hueSortKey(a.hex) - hueSortKey(b.hex))
+    const step = Math.max(1, Math.floor(byHue.length / 7))
+    return byHue.filter((_, i) => i % step === 0).slice(0, 7)
+  }, [visiblePool])
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Collection"
+        art={
+          shelf.length > 2 ? (
+            <div className="flex items-end gap-1 border-b-4 border-line-strong px-2" aria-hidden>
+              {shelf.map((p, i) => (
+                <PolishBottle key={p.id} hex={p.hex} finish={p.finish} opacity={p.opacity} secondaryHex={p.secondaryHex} height={i % 3 === 1 ? 62 : 52} />
+              ))}
+            </div>
+          ) : undefined
+        }
         title="My Stash"
         subtitle={
           ownCount === 0
@@ -77,14 +93,14 @@ export function StashPage() {
         }
       />
 
-      <div className="card space-y-4 p-3 sm:p-4">
+      <div className="space-y-4 border-y-[1.5px] border-line-strong py-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Search your stash</span>
             <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-faint" />
             <input
               type="search"
-              className="field rounded-full pl-10"
+              className="field pl-10"
               placeholder="Search by name, brand, finish, colour, notes…"
               value={filters.query}
               onChange={(e) => update({ q: e.target.value || null })}
@@ -94,7 +110,7 @@ export function StashPage() {
             <label className="relative flex-1 sm:flex-none">
               <span className="sr-only">Sort</span>
               <select
-                className="field cursor-pointer appearance-none rounded-full pr-9"
+                className="field cursor-pointer appearance-none pr-9"
                 value={prefs.stashSort}
                 onChange={(e) => setPrefs({ stashSort: e.target.value as StashSort })}
               >
@@ -109,14 +125,14 @@ export function StashPage() {
             <Button variant="secondary" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} aria-controls="stash-filters">
               <SlidersHorizontal size={16} /> Filters
               {filterCount > 0 && (
-                <span className="ml-0.5 inline-flex size-5 items-center justify-center rounded-full bg-cherry text-[0.7rem] text-cream">{filterCount}</span>
+                <span className="ml-0.5 inline-flex size-5 items-center justify-center rounded-lg bg-cherry text-xs font-semibold text-white">{filterCount}</span>
               )}
             </Button>
           </div>
         </div>
 
         {showFilters && (
-          <div id="stash-filters" className="grid animate-fade-up gap-4 border-t border-line pt-4 lg:grid-cols-[auto_1fr]">
+          <div id="stash-filters" className="grid animate-fade-up gap-5 rounded-2xl bg-[var(--sec-soft)] p-4 lg:grid-cols-[auto_1fr]">
             <div className="space-y-3">
               <div>
                 <p className="eyebrow mb-2">Show</p>
@@ -150,7 +166,7 @@ export function StashPage() {
                         aria-label={f.label}
                         aria-pressed={on}
                         onClick={() => toggleIn('family', filters.families, f.id)}
-                        className={`size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] transition-transform hover:scale-110 ${on ? 'ring-2 ring-cherry ring-offset-2 ring-offset-paper' : ''}`}
+                        className={`h-9 w-7 rounded-lg border border-line-strong transition-transform hover:-translate-y-1 ${on ? '-translate-y-1.5 shadow-[var(--shadow-soft)]' : ''}`}
                         style={{ background: f.sample }}
                       />
                     )
@@ -173,12 +189,12 @@ export function StashPage() {
 
         {anyFilter && (
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-            <span>
+            <span className="text-xs">
               {results.length} {results.length === 1 ? 'shade' : 'shades'} found
             </span>
             <button
               type="button"
-              className="inline-flex items-center gap-1 text-cherry underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-ink underline decoration-cherry decoration-2 underline-offset-4"
               onClick={() => setParams(new URLSearchParams(), { replace: true })}
             >
               <X size={14} /> Clear all
@@ -188,21 +204,24 @@ export function StashPage() {
       </div>
 
       {status === 'loading' ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
           {Array.from({ length: 12 }, (_, i) => (
             <div key={i} className="skeleton h-52" />
           ))}
         </div>
       ) : results.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-6" aria-label="Polishes">
+        <ul
+          className="grid grid-cols-2 border-t border-l border-line-strong sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          aria-label="Polishes"
+        >
           {results.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} className="border-r border-b border-line-strong bg-paper">
               <PolishCard polish={p} onToggleFavourite={(id) => void toggleFavourite(id)} />
             </li>
           ))}
         </ul>
       ) : visiblePool.length === 0 ? (
-        <div className="card">
+        <div className="rounded-2xl border border-dashed border-ink/50">
           <EmptyState
             title="Your stash is waiting"
             action={
@@ -215,10 +234,10 @@ export function StashPage() {
           </EmptyState>
         </div>
       ) : (
-        <div className="card">
+        <div className="rounded-2xl border border-dashed border-ink/50">
           <EmptyState
             title="Nothing matches"
-            tones={['#D9CBE9', '#F3C7B5', '#EBC4D2']}
+            tones={['#C9B6F2', '#FFB48F', '#FFB3CB']}
             action={
               <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
                 Clear search & filters

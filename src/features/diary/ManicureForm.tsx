@@ -176,7 +176,7 @@ export function ManicureForm({ open, manicure, onClose, onSaved }: Props) {
           data-testid="manicure-form"
         >
           {error && (
-            <p role="alert" className="rounded-xl bg-[#f8e1e4] px-3 py-2 text-sm text-[#82222f]">
+            <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-deep">
               {error}
             </p>
           )}
@@ -207,7 +207,7 @@ export function ManicureForm({ open, manicure, onClose, onSaved }: Props) {
                     type="button"
                     onClick={() => fileRef.current?.click()}
                     disabled={photoBusy}
-                    className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line-strong bg-white/50 p-2 text-center text-xs text-ink-soft transition-colors hover:border-cherry-soft hover:bg-white disabled:opacity-60"
+                    className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-ink/50 bg-paper p-2 text-center text-xs text-ink-soft transition-colors hover:border-cherry-soft hover:bg-white disabled:opacity-60"
                   >
                     <ImagePlus size={20} className="text-cherry-soft" />
                     {photoBusy ? 'Preparing…' : 'Add photos'}
@@ -215,7 +215,7 @@ export function ManicureForm({ open, manicure, onClose, onSaved }: Props) {
                 </li>
               )}
             </ul>
-            {photoError && <p className="mt-1.5 text-xs text-[#9e2c3a]">{photoError}</p>}
+            {photoError && <p className="mt-1.5 text-xs text-danger">{photoError}</p>}
           </section>
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -240,12 +240,12 @@ export function ManicureForm({ open, manicure, onClose, onSaved }: Props) {
             </span>
             <ul className="flex flex-wrap gap-2">
               {chosen.map(({ id, polish }) => (
-                <li key={id} className="flex min-w-0 max-w-full items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-1 ring-1 ring-line">
+                <li key={id} className="flex min-w-0 max-w-full items-center gap-2 border border-line-strong bg-white py-1 pl-1.5 pr-1 shadow-[var(--shadow-soft)]">
                   {polish ? <NailSwatch hex={polish.hex} finish={polish.finish} opacity={polish.opacity} secondaryHex={polish.secondaryHex} size={20} /> : <span className="size-5 rounded-full bg-line" aria-hidden />}
                   <span className="truncate text-sm">{polish ? polish.name : 'Deleted polish'}</span>
                   <button
                     type="button"
-                    className="grid size-7 shrink-0 place-items-center rounded-full text-ink-faint hover:bg-ballet-soft hover:text-cherry"
+                    className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-faint hover:bg-ink/8 hover:text-ink"
                     aria-label={`Remove ${polish ? polish.name : 'deleted polish'}`}
                     onClick={() => set('polishIds', values.polishIds.filter((x) => x !== id))}
                   >
@@ -310,16 +310,16 @@ function PhotoThumb({ photo, index, onRemove, onCover }: { photo: FormPhoto; ind
   const stored = useStoredImageUrl(photo.kind === 'stored' ? photo.id : undefined)
   const src = photo.kind === 'new' ? photo.url : stored.url
   return (
-    <li className="relative aspect-square overflow-hidden rounded-2xl bg-ballet-soft ring-1 ring-line" data-testid="form-photo">
+    <li className="relative aspect-square overflow-hidden rounded-2xl bg-ballet-soft ring-1 ring-ink/20" data-testid="form-photo">
       {src ? <img src={src} alt={`Photo ${index + 1}`} className="size-full object-cover" /> : <div className="skeleton size-full" />}
-      {index === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/70 px-2 py-0.5 text-[0.65rem] font-medium text-cream">Cover</span>}
+      {index === 0 && <span className="absolute left-1.5 top-1.5 -rotate-6 bg-butter px-2 py-0.5 text-xs font-bold text-[#1F1A2E]">Cover</span>}
       <div className="absolute inset-x-1 bottom-1 flex justify-end gap-1">
         {onCover && (
-          <button type="button" onClick={onCover} className="grid size-9 place-items-center rounded-full bg-paper/90 text-ink shadow ring-1 ring-line hover:text-cherry" aria-label={`Make photo ${index + 1} the cover`}>
+          <button type="button" onClick={onCover} className="grid size-9 place-items-center rounded-lg border border-line-strong bg-paper text-ink hover:bg-butter" aria-label={`Make photo ${index + 1} the cover`}>
             <ArrowLeftToLine size={15} />
           </button>
         )}
-        <button type="button" onClick={onRemove} className="grid size-9 place-items-center rounded-full bg-paper/90 text-[#9e2c3a] shadow ring-1 ring-line" aria-label={`Remove photo ${index + 1}`}>
+        <button type="button" onClick={onRemove} className="grid size-9 place-items-center rounded-lg border border-line-strong bg-paper text-danger" aria-label={`Remove photo ${index + 1}`}>
           <Trash2 size={15} />
         </button>
       </div>

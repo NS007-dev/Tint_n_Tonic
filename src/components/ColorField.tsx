@@ -49,7 +49,7 @@ export function ColorField({ label, value, onChange, hint }: ColorFieldProps) {
         </label>
         <input
           id={id}
-          className={`field font-mono uppercase ${invalid ? 'border-[#b3243a]' : ''}`}
+          className={`field font-mono uppercase ${invalid ? 'border-danger' : ''}`}
           value={text}
           maxLength={7}
           spellCheck={false}
@@ -63,7 +63,7 @@ export function ColorField({ label, value, onChange, hint }: ColorFieldProps) {
         />
       </div>
       {invalid ? (
-        <p className="mt-1 text-xs text-[#9e2c3a]">Use a hex code like #873D52.</p>
+        <p className="mt-1 text-xs text-danger">Use a hex code like #873D52.</p>
       ) : (
         hint && (
           <p id={`${id}-hint`} className="mt-1 text-xs text-ink-faint">
