@@ -41,4 +41,4 @@ public/mediapipe/
 .certs/
 
 # Personal iPhone HTTPS development helper
-scripts/dev-https.mjs
+scripts/dev-https.mjsdocs/

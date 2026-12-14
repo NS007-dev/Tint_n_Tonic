@@ -7,7 +7,6 @@ Tint&Tonic is a nail polish studio that lives in your browser. It keeps track of
 ## Quick reminder to self on things to work on: 
 * Fix the camera feature, the camera alignment on nails isn't neat or accurate as of yet
 
-
 ## Why I built it
 
 I paint my own nails roughly every two weeks, and it's one of my favourite hobbies. A lot of the fun happens before the brush even comes out: choosing a colour, wondering whether a sheer pink would look better over white, trying to remember if I already own something close to the shade I just saw online.
