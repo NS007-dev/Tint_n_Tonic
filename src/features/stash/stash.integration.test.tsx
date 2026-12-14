@@ -135,8 +135,8 @@ describe('My Stash — end to end in jsdom', () => {
   })
 
   it('unbuilt destinations say so honestly', async () => {
-    renderApp('/diary') // Try-On shipped in Phase 4; Mani Diary is still to come
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mani Diary' })).toBeInTheDocument()
+    renderApp('/playground') // Mani Diary shipped in Phase 5; Colour Playground is still to come
+    expect(await screen.findByRole('heading', { level: 1, name: 'Colour Playground' })).toBeInTheDocument()
     expect(screen.getByText(/nothing on this page works yet/i)).toBeInTheDocument()
   })
 })

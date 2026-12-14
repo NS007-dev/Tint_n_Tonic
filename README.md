@@ -12,7 +12,7 @@ A personal nail polish studio that runs entirely in your browser: catalogue your
 | 2     | Backup & restore (JSON / ZIP), validated non-destructive import                                                     | ✅ Done                         |
 | 3     | Layering Lab: canvas layering, saved combinations, comparison                                                       | ✅ Done                         |
 | 4     | Try-On Studio: live camera + photo, MediaPipe hand tracking, estimated nail regions, calibration, manual adjustment | ✅ Done (4A research, 4B build) |
-| 5     | Mani Diary + Colour Playground                                                                                      | Next                           |
+| 5     | Mani Diary (done) · Colour Playground (not started)                                                                 | 🟡 Diary done                   |
 | 6     | Design polish, responsiveness, bug fixing                                                                           | Planned                        |
 
 Destinations that aren't built yet show an honest "arrives in phase N" page with no pretend controls.
@@ -68,6 +68,8 @@ src/
                        manual nail editor (freeze-frame or photo), hand-tracker hook
     lab/               Layering Lab: workspace, layer cards, polish picker, save dialog,
                        saved gallery, compare page, pure reducer (labModel.ts)
+    diary/             Mani Diary: month-grouped gallery, entry detail, log/edit form (photos,
+                       polishes, coats, wear time), link list, pure helpers (diaryModel.ts)
     placeholder/       Honest "coming in phase N" page
   hooks/               useStoredImageUrl (IndexedDB blob → object URL)
   lib/                 tryon/ (landmarks, nailGeometry, nailOutline, calibration, smoothing, relight, overlayRender,
@@ -88,6 +90,7 @@ src/
 
 - Photos are downscaled (max 1400 px) and re-encoded as JPEG before storage.
 - Replacing or deleting a polish also deletes its photo.
+- Diary photos are only deleted when no other record (polish, combination or diary entry) refers to them.
 - **Sample shades** use fictional brands and are flagged `isDemo`. They're labelled "Sample", never counted as "owned", can be hidden or removed in Settings, and are not re-seeded after removal.
 
 ### Colour maths
@@ -173,6 +176,28 @@ Open **Try-On Studio** (`/try-on`). Full research, licences and rationale are in
 - Calibration saved before this change still applies, but it was tuned against the old, smaller estimate; if nails now look too big or too far out, use **Reset all fingers** in Fit.
 - Freeze & adjust edits one hand (the one with the most nails in view); the other hand isn't painted in that still.
 - Fully verified only in desktop Chrome with a simulated camera. **iPhone Safari and Android Chrome have not yet been tested on a real device.** See the checklist at the end of [`docs/try-on-research.md`](docs/try-on-research.md).
+
+## Mani Diary
+
+Open **Mani Diary** (`/diary`) and press **Log a manicure**. Only the date is required (it defaults to today). An entry can hold:
+- up to **6 photos**: the first is the cover, and you can make any photo the cover
+- the **polishes** you wore, picked from your stash (your own bottles first, then labelled samples)
+- **base coat** and **top coat** (free text, for example "Orly Bonder")
+- **wear time** in days (half days allowed, up to 60)
+- a **name** (optional; a blank name shows as "Manicure · 8 Dec 2026") and **notes**
+
+The gallery groups entries by month, newest first, as scrapbook cards with the cover photo, or a fan of the polishes when there's no photo. Each entry has its own page (`/diary/:id`) with a photo viewer, polishes (linked to My Stash), coats, wear time and notes, plus **Edit** and **Delete** (with confirmation). The dashboard's "Recent manicures" and each polish's page ("Worn in your diary") link to entries.
+
+**Data and backups.** Entries use the `Manicure` record and `manicures` store that existed since Phase 1, unchanged, so the backup format and validation are unchanged too. Entries and their photos are in every JSON and ZIP backup, and restoring brings them back with their photos (tested in the unit suite and in Chrome).
+- Writes go through `data/manicureRepo.ts`. New photos are stored first and removed again if saving fails.
+- Removing a photo from an entry, or deleting an entry, deletes a photo only if no other record uses it, checked inside the same transaction.
+- If a polish is deleted from the stash, entries keep it as "a polish that has since been deleted" and are never changed automatically.
+
+### Mani Diary limitations
+- Photos are re-encoded as JPEG (max 1400 px), so original full-resolution files are not kept.
+- No search or filtering inside the diary yet, and photos can't be reordered beyond choosing the cover.
+- Try-On screenshots still download as PNG; saving them straight into a diary entry is not built yet.
+- Verified in desktop Chrome and at a 390 px phone viewport, not yet on a physical phone.
 
 ## Backup & restore
 

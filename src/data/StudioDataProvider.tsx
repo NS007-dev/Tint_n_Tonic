@@ -4,6 +4,8 @@ import * as combinationRepo from './combinationRepo'
 import type { PreviewImage } from './combinationRepo'
 import * as polishRepo from './polishRepo'
 import { listCombinations, listManicures } from './journalRepo'
+import * as manicureRepo from './manicureRepo'
+import type { ManicureInput, ManicurePhoto } from './manicureRepo'
 import { restoreDemoData, seedDemoDataIfNeeded } from './demoData'
 
 type Status = 'loading' | 'ready' | 'error'
@@ -27,6 +29,9 @@ interface StudioData {
   removeCombination: (id: string) => Promise<void>
   duplicateCombination: (id: string) => Promise<Combination>
   toggleCombinationFavourite: (id: string) => Promise<void>
+  getManicure: (id: string) => Manicure | undefined
+  saveManicure: (id: string | null, input: ManicureInput, photos: ManicurePhoto[]) => Promise<Manicure>
+  removeManicure: (id: string) => Promise<void>
 }
 
 const Ctx = createContext<StudioData | null>(null)
@@ -136,6 +141,22 @@ export function StudioDataProvider({ children }: { children: ReactNode }) {
     [combinations],
   )
 
+  const getManicure = useCallback((id: string) => manicures.find((m) => m.id === id), [manicures])
+
+  const sortManicures = (list: Manicure[]) =>
+    [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt))
+
+  const saveManicure = useCallback(async (id: string | null, input: ManicureInput, photos: ManicurePhoto[]) => {
+    const saved = await manicureRepo.saveManicure(id, input, photos)
+    setManicures((prev) => sortManicures([saved, ...prev.filter((m) => m.id !== saved.id)]))
+    return saved
+  }, [])
+
+  const removeManicure = useCallback(async (id: string) => {
+    await manicureRepo.deleteManicure(id)
+    setManicures((prev) => prev.filter((m) => m.id !== id))
+  }, [])
+
   const value = useMemo<StudioData>(
     () => ({
       status,
@@ -156,6 +177,9 @@ export function StudioDataProvider({ children }: { children: ReactNode }) {
       removeCombination,
       duplicateCombination,
       toggleCombinationFavourite,
+      getManicure,
+      saveManicure,
+      removeManicure,
     }),
     [
       status,
@@ -176,6 +200,9 @@ export function StudioDataProvider({ children }: { children: ReactNode }) {
       removeCombination,
       duplicateCombination,
       toggleCombinationFavourite,
+      getManicure,
+      saveManicure,
+      removeManicure,
     ],
   )
 

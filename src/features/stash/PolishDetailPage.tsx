@@ -12,6 +12,7 @@ import { useStoredImageUrl } from '../../hooks/useStoredImageUrl'
 import { formatDate } from '../../lib/format'
 import { DemoBadge } from './DemoBadge'
 import { CombinationLinkList } from '../lab/CombinationLinkList'
+import { ManicureLinkList } from '../diary/ManicureLinkList'
 import { usePolishEditor } from './PolishEditorProvider'
 
 export function PolishDetailPage() {
@@ -213,6 +214,14 @@ export function PolishDetailPage() {
             >
               Combinations you save with this polish will show up here.
             </EmptyState>
+          )}
+          {relatedManis.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="font-serif text-xl">Worn in your diary</h3>
+              <div className="mt-2">
+                <ManicureLinkList manicures={relatedManis} />
+              </div>
+            </div>
           )}
         </div>
 

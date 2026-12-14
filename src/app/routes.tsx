@@ -13,6 +13,8 @@ import { EmptyState } from '../components/EmptyState'
 const LabPage = lazy(() => import('../features/lab/LabPage').then((m) => ({ default: m.LabPage })))
 const ComparePage = lazy(() => import('../features/lab/ComparePage').then((m) => ({ default: m.ComparePage })))
 const TryOnPage = lazy(() => import('../features/tryon/TryOnPage').then((m) => ({ default: m.TryOnPage })))
+const DiaryPage = lazy(() => import('../features/diary/DiaryPage').then((m) => ({ default: m.DiaryPage })))
+const ManicureDetailPage = lazy(() => import('../features/diary/ManicureDetailPage').then((m) => ({ default: m.ManicureDetailPage })))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 function Root() {
@@ -55,16 +57,8 @@ export const routes = [
           { path: 'lab/compare', element: <ComparePage /> },
           { path: 'lab/:id', element: <LabPage /> },
           { path: 'try-on', element: <TryOnPage /> },
-          {
-            path: 'diary',
-            element: (
-              <ComingSoonPage
-                item={navItem('/diary')}
-                intro="A scrapbook-style journal of every manicure you wear."
-                planned={['Photos, dates, names and the polishes you used', 'Base and top coats, wear time and notes', 'A chronological, editorial gallery']}
-              />
-            ),
-          },
+          { path: 'diary', element: <DiaryPage /> },
+          { path: 'diary/:id', element: <ManicureDetailPage /> },
           {
             path: 'playground',
             element: (

@@ -11,6 +11,7 @@ import { usePolishEditor } from '../stash/PolishEditorProvider'
 import { navItem } from '../../app/navigation'
 import { FeaturedPalette } from './FeaturedPalette'
 import { CombinationLinkList } from '../lab/CombinationLinkList'
+import { ManicureLinkList } from '../diary/ManicureLinkList'
 
 function SectionTitle({ title, to, linkLabel }: { title: string; to?: string; linkLabel?: string }) {
   return (
@@ -189,15 +190,20 @@ export function DashboardPage() {
         <div className="card p-5 sm:p-6">
           <SectionTitle title="Recent manicures" to={diary.ready ? diary.to : undefined} linkLabel="Mani Diary" />
           {recentManis.length ? (
-            <ul className="divide-y divide-line">
-              {recentManis.map((m) => (
-                <li key={m.id} className="py-2.5">
-                  {m.name}
-                </li>
-              ))}
-            </ul>
+            <ManicureLinkList manicures={recentManis} />
           ) : (
-            <EmptyState compact title="Your diary is blank" tones={['#F3C7B5', '#D9CBE9', '#F3C7B5']}>
+            <EmptyState
+              compact
+              title="Your diary is blank"
+              tones={['#F3C7B5', '#D9CBE9', '#F3C7B5']}
+              action={
+                diary.ready ? (
+                  <Link to="/diary?new=1" className="text-sm text-cherry underline underline-offset-4">
+                    Log a manicure
+                  </Link>
+                ) : undefined
+              }
+            >
               {diary.ready
                 ? 'Log a manicure with a photo and the shades you used.'
                 : 'Manicures you log, with photos and wear notes, will appear here once Mani Diary opens.'}
