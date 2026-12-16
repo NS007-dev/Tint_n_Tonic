@@ -4,7 +4,7 @@
 
 <p align="center">
   <img
-    src="./Tint&Tonic.png"
+    src="./TintTonic.png"
     alt="Tint&Tonic app overview showing the Studio, My Stash, Try-On Studio, Mani Diary and Layering Lab"
     width="850"
   />
