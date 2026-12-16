@@ -2,6 +2,14 @@
 
 *Your nails, your colours, your little studio.*
 
+<p align="center">
+  <img
+    src="./Tint&Tonic.png"
+    alt="Tint&Tonic app overview showing the Studio, My Stash, Try-On Studio, Mani Diary and Layering Lab"
+    width="850"
+  />
+</p>
+
 Tint&Tonic is a nail polish studio that lives in your browser. It keeps track of the polishes I own, lets me test layering ideas before I paint, previews shades on my own hands through the camera, and keeps a diary of the manicures I've actually worn. Everything stays on your device: no accounts, no server, no API keys.
 
 ## Quick reminder to self on things to work on: 
